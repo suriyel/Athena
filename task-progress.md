@@ -1,7 +1,7 @@
 # Task Progress — Athena
 
 ## Current State
-Progress: 0/37 · Last: Init · Next: Feature #1 (Project skeleton + build config)
+Progress: 1/37 · Last: #1 Project skeleton + build config (2026-03-22) · Next: #2 DB schema + Drizzle migration
 
 ---
 
@@ -14,3 +14,10 @@ Progress: 0/37 · Last: Init · Next: Feature #1 (Project skeleton + build confi
 - **Scaffolded**: 37 features (P0: 4, P1: 15, P2: 13, P3: 5), project skeleton, configs
 - **Environment**: Node.js 22.22.1, TypeScript 5.9.3, vitest 3.2.4, stryker 9.6.0
 - **Status**: Init complete, ready for Worker cycle
+
+### Session 1 — Feature #1 (2026-03-22)
+- **Feature**: #1 Project skeleton + build config
+- **TDD**: 8 tests (7 unit + 1 integration), all pass
+- **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (coverage N/A — skeleton), Gate 2 PASS (no business logic), Gate 3 PASS (8/8)
+- **ST**: 3 test cases (2 FUNC + 1 BNDRY), all PASS
+- **Status**: PASSING

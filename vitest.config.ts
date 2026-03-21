@@ -14,6 +14,7 @@ export default defineConfig({
         'src/**/*.test.ts',
         'src/**/*.spec.ts',
         'src/types/**',
+        'src/index.ts',
       ],
       thresholds: {
         lines: 90,

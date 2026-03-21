@@ -13,7 +13,7 @@
     "mutation_score_min": 80
   },
   "real_test": {
-    "marker_pattern": "*.test.ts",
+    "marker_pattern": "\\[integration\\]|\\[real\\]",
     "mock_patterns": ["vi.mock", "vi.spyOn", "vi.fn"],
     "test_dir": "src"
   },
@@ -66,7 +66,9 @@
       "title": "Project skeleton + build config",
       "description": "TypeScript project structure with tsconfig, package.json, vitest config, stryker config, ESLint, and directory layout (src/server, src/services, src/repositories, src/adapters, src/config, src/types)",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
+      "st_case_path": "docs/test-cases/feature-1-project-skeleton.md",
+      "st_case_count": 3,
       "verification_steps": [
         "Given the project is cloned, when running 'npm run build', then TypeScript compiles without errors and produces dist/ output",
         "Given the project is built, when running 'npx vitest run', then vitest executes and reports 0 tests (no test files yet) without errors",

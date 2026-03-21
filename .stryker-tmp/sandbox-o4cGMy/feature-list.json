@@ -1,0 +1,555 @@
+{
+  "project": "Athena",
+  "created": "2026-03-22",
+  "tech_stack": {
+    "language": "typescript",
+    "test_framework": "vitest",
+    "coverage_tool": "c8",
+    "mutation_tool": "stryker"
+  },
+  "quality_gates": {
+    "line_coverage_min": 90,
+    "branch_coverage_min": 80,
+    "mutation_score_min": 80
+  },
+  "real_test": {
+    "marker_pattern": "\\[integration\\]|\\[real\\]",
+    "mock_patterns": ["vi.mock", "vi.spyOn", "vi.fn"],
+    "test_dir": "src"
+  },
+  "constraints": [
+    "CON-001: No UI — system consumed only by OpenClaw Agent via MCP",
+    "CON-002: No real-time crawling — data collected on daily schedule only",
+    "CON-003: MCP protocol compatible with HTTP SSE transport",
+    "CON-004: MCP tool count ≤ 10 (current design: 3 tools)",
+    "CON-005: TypeScript technology stack",
+    "CON-006: PostgreSQL + pgvector for data storage",
+    "CON-007: Deployment via Docker and direct-run"
+  ],
+  "assumptions": [
+    "ASM-001: Target website HTML structures remain stable",
+    "ASM-002: GitHub API, news sites, and model vendor blogs are accessible",
+    "ASM-003: Crawled content is parseable into structured text",
+    "ASM-004: Alibaba Tongyi DashScope embedding API is available",
+    "ASM-005: PostgreSQL with pgvector extension is available in deployment"
+  ],
+  "required_configs": [
+    {
+      "name": "Database URL",
+      "type": "env",
+      "key": "DATABASE_URL",
+      "description": "PostgreSQL connection string with pgvector support",
+      "required_by": [1, 2, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+      "check_hint": "Set DATABASE_URL=postgresql://user:pass@localhost:5432/athena in .env"
+    },
+    {
+      "name": "DashScope API Key",
+      "type": "env",
+      "key": "DASHSCOPE_API_KEY",
+      "description": "Alibaba Tongyi DashScope API key for embedding generation",
+      "required_by": [5, 9, 10, 11],
+      "check_hint": "Get API key from https://dashscope.console.aliyun.com/ and set DASHSCOPE_API_KEY in .env"
+    },
+    {
+      "name": "GitHub Token",
+      "type": "env",
+      "key": "GITHUB_TOKEN",
+      "description": "GitHub Personal Access Token for higher API rate limits (optional but recommended)",
+      "required_by": [13, 14],
+      "check_hint": "Generate PAT at https://github.com/settings/tokens and set GITHUB_TOKEN in .env"
+    }
+  ],
+  "features": [
+    {
+      "id": 1,
+      "category": "core",
+      "title": "Project skeleton + build config",
+      "description": "TypeScript project structure with tsconfig, package.json, vitest config, stryker config, ESLint, and directory layout (src/server, src/services, src/repositories, src/adapters, src/config, src/types)",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "Given the project is cloned, when running 'npm run build', then TypeScript compiles without errors and produces dist/ output",
+        "Given the project is built, when running 'npx vitest run', then vitest executes and reports 0 tests (no test files yet) without errors",
+        "Given the project structure, when inspecting src/, then directories exist: server/, services/, repositories/, adapters/, config/, types/"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": 2,
+      "category": "core",
+      "title": "DB schema + Drizzle migration",
+      "description": "Define Drizzle ORM schema for contents, star_history, source_configs, and pipeline_runs tables. Include pgvector vector column type. Create and run initial migration.",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "Given a running PostgreSQL with pgvector extension, when running 'npx drizzle-kit push', then all 4 tables are created: contents, star_history, source_configs, pipeline_runs",
+        "Given the contents table, when inspecting its columns, then it has: id (UUID PK), title, url (UNIQUE), source, content, date, category, tags (text[]), author, language, summary, source_specific (JSONB), embedding (vector), embedding_status, created_at, updated_at",
+        "Given the star_history table, when inspecting its columns, then it has: id (serial PK), repo_url (FK), stars_count, recorded_at (DATE), with UNIQUE(repo_url, recorded_at)"
+      ],
+      "dependencies": [1]
+    },
+    {
+      "id": 3,
+      "category": "core",
+      "title": "Config module",
+      "description": "Centralized configuration using dotenv. Load and validate DATABASE_URL, DASHSCOPE_API_KEY, GITHUB_TOKEN, CRON_SCHEDULE, PORT, LOG_LEVEL, DEDUP_THRESHOLD from .env with sensible defaults.",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "Given a .env file with DATABASE_URL and DASHSCOPE_API_KEY, when config module loads, then config.databaseUrl and config.dashscopeApiKey are populated with correct values",
+        "Given no CRON_SCHEDULE in .env, when config module loads, then config.cronSchedule defaults to '0 2 * * *'",
+        "Given no PORT in .env, when config module loads, then config.port defaults to 3000",
+        "Given DEDUP_THRESHOLD=0.90 in .env, when config module loads, then config.dedupThreshold equals 0.90"
+      ],
+      "dependencies": [1]
+    },
+    {
+      "id": 4,
+      "category": "core",
+      "title": "Logger module",
+      "description": "Pino-based JSON structured logger. All log output is JSON with timestamp, level, message, and optional context fields. Configurable log level via LOG_LEVEL env var.",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "Given LOG_LEVEL=info, when logger.info('test message', {key: 'value'}) is called, then output is a valid JSON line containing level='info', msg='test message', key='value', and a timestamp",
+        "Given LOG_LEVEL=warn, when logger.info('test') is called, then no output is produced (info < warn)",
+        "Given LOG_LEVEL=debug, when logger.debug('detail') is called, then output JSON contains level='debug'"
+      ],
+      "dependencies": [1, 3]
+    },
+    {
+      "id": 5,
+      "category": "core",
+      "title": "ContentRepository (CRUD + vector search)",
+      "description": "Repository for the contents table. Methods: insert, findByUrl, semanticSearch (pgvector cosine), findBySource, findNews, countByQuery. Uses Drizzle ORM.",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "Given an empty contents table, when insert({title:'Test', url:'https://example.com/1', source:'test', ...}) is called, then the record is stored and findByUrl('https://example.com/1') returns it with all fields",
+        "Given 5 contents with embeddings, when semanticSearch(queryVector, limit=3, offset=0) is called, then 3 results are returned sorted by cosine similarity descending",
+        "Given contents from sources 'hackernews' and 'openai', when findNews('all', undefined, 10, 0) is called, then all entries are returned sorted by date descending; when findNews('model_updates', 'openai', 10, 0) is called, then only 'openai' entries of type model_vendor are returned"
+      ],
+      "dependencies": [2, 3, 4]
+    },
+    {
+      "id": 6,
+      "category": "core",
+      "title": "TrendingRepository (star time-series)",
+      "description": "Repository for star_history table. Methods: recordStarCount, getGrowth (weekly), findTrending (ordered by growth).",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "Given a repository URL with 7 days of star history (100, 105, 110, 115, 120, 125, 150), when getGrowth(repoUrl, 7) is called, then it returns 50 (150 - 100)",
+        "Given a repository URL with only 3 days of star history (100, 120, 130), when getGrowth(repoUrl, 7) is called, then it returns 30 (130 - 100) using available data",
+        "Given 5 repositories with varying weekly growth, when findTrending(limit=3, offset=0) is called, then the top 3 by weekly growth are returned in descending order"
+      ],
+      "dependencies": [2, 3, 4]
+    },
+    {
+      "id": 7,
+      "category": "core",
+      "title": "EmbeddingService (DashScope API)",
+      "description": "Wraps Alibaba Tongyi DashScope embedding API. Methods: generateEmbedding(text), generateBatchEmbeddings(texts[]), isAvailable(). Handles rate limiting and errors.",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "Given a valid DASHSCOPE_API_KEY, when generateEmbedding('Hello world') is called, then it returns a number[] vector of the expected dimension (1024)",
+        "Given the DashScope API returns 429, when generateEmbedding is called, then it retries up to 2 times with delay before throwing EmbeddingUnavailableError",
+        "Given a list of 3 texts, when generateBatchEmbeddings(['a','b','c']) is called, then it returns 3 vectors in a single API call"
+      ],
+      "dependencies": [3, 4]
+    },
+    {
+      "id": 8,
+      "category": "core",
+      "title": "SourceAdapter interface + Registry",
+      "description": "Define SourceAdapter interface {name, type, fetch(config)} and SourceAdapterRegistry class that loads enabled adapters from source_configs table. Registry provides getEnabledAdapters().",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "Given a SourceAdapter implementation with name='test-adapter' and type='news', when registered with SourceAdapterRegistry, then getEnabledAdapters() includes it when source_configs has an enabled entry for 'test-adapter'",
+        "Given source_configs has 3 entries (2 enabled, 1 disabled), when getEnabledAdapters() is called, then only the 2 enabled adapters with their configs are returned",
+        "Given a SourceAdapter, when fetch(config) is called and returns RawItem[], then each item has title, url, content, and metadata fields"
+      ],
+      "dependencies": [2, 3, 4]
+    },
+    {
+      "id": 9,
+      "category": "core",
+      "title": "Data normalization (FR-008)",
+      "description": "Normalize RawItem from any source adapter into NormalizedItem with unified schema: base fields (title, url, source, content, date) + metadata (category, tags, author, language, summary) + source_specific (JSONB).",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "Given a GitHub RawItem with {title, url, content, metadata: {stars: 100, forks: 20, topics: ['ai']}}, when normalized, then the NormalizedItem has source='github', source_specific={stars:100, forks:20, open_issues:null, topics:['ai']}, and all base+metadata fields populated",
+        "Given a news RawItem with no author field, when normalized, then author is set to null and a warning is logged",
+        "Given a model vendor RawItem with {metadata: {model_name: 'GPT-5', release_type: 'major'}}, when normalized, then source_specific contains {model_name: 'GPT-5', release_type: 'major'}"
+      ],
+      "dependencies": [4, 8]
+    },
+    {
+      "id": 10,
+      "category": "core",
+      "title": "URL deduplication (FR-006)",
+      "description": "Before storing a new item, check if its URL already exists in the contents table. If duplicate, skip storage and log. Uses ContentRepository.findByUrl().",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "Given URL 'https://example.com/article-1' already exists in contents, when a new item with the same URL is processed, then the item is NOT stored and a log message 'duplicate URL skipped' is emitted",
+        "Given URL 'https://example.com/article-2' does NOT exist in contents, when the item is processed, then it is stored successfully"
+      ],
+      "dependencies": [5]
+    },
+    {
+      "id": 11,
+      "category": "core",
+      "title": "Semantic deduplication (FR-007)",
+      "description": "After embedding generation, check cosine similarity against existing embeddings. If similarity > configurable threshold (default 0.85), discard as duplicate. Threshold read from config.",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "Given content A is stored with embedding, and new content B has cosine similarity 0.92 to A (above threshold 0.85), when B is processed, then B is discarded and 'semantic duplicate detected' is logged",
+        "Given content A is stored, and new content C has cosine similarity 0.70 to A (below threshold 0.85), when C is processed, then C is stored as a new entry",
+        "Given DEDUP_THRESHOLD=0.90 in config, when content with similarity 0.87 is processed, then it is stored (below configured threshold)"
+      ],
+      "dependencies": [5, 7]
+    },
+    {
+      "id": 12,
+      "category": "core",
+      "title": "PipelineService (FR-005)",
+      "description": "Orchestrates daily data collection. Uses node-cron to trigger at configured time. Iterates enabled adapters, applies retry policy (3x exponential backoff), runs normalization → URL dedup → embedding → semantic dedup → store pipeline. Logs summary to pipeline_runs.",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "Given 2 enabled source adapters (adapter-A returns 3 items, adapter-B fails), when runDaily() executes, then adapter-A items go through the full pipeline, adapter-B is retried 3 times with exponential backoff (1s, 4s, 16s), and a summary log shows sources_success=1, sources_failed=1",
+        "Given adapter-A returns item with duplicate URL, when pipeline processes it, then the item is skipped and items_skipped increments",
+        "Given the cron schedule is '0 2 * * *', when PipelineService starts, then it registers a cron job that fires at 02:00 UTC daily"
+      ],
+      "dependencies": [5, 7, 8, 9, 10, 11]
+    },
+    {
+      "id": 13,
+      "category": "core",
+      "title": "GitHubTrendingAdapter",
+      "description": "Scrapes github.com/trending HTML page using cheerio to extract trending repositories. Returns RawItem[] with repo name, owner, description, stars, URL, and topics.",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "Given a valid GitHub Trending HTML page, when GitHubTrendingAdapter.fetch(config) is called, then it returns RawItem[] where each item has title (owner/repo format), url (https://github.com/owner/repo), content (description), and metadata including stars count",
+        "Given the GitHub Trending page is unreachable, when fetch() is called, then it throws an error that PipelineService handles via retry policy"
+      ],
+      "dependencies": [8]
+    },
+    {
+      "id": 14,
+      "category": "core",
+      "title": "GitHubApiAdapter",
+      "description": "Uses GitHub REST API v3 to fetch repository details (description, stars, forks, open_issues, topics) for trending repos. Complements GitHubTrendingAdapter with detailed data.",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "Given a valid GITHUB_TOKEN, when GitHubApiAdapter.fetch(config) is called with a list of repo full_names, then it returns RawItem[] with detailed metadata including stars, forks, open_issues, and topics arrays",
+        "Given no GITHUB_TOKEN, when fetch() is called, then it still works using unauthenticated API (lower rate limit) and logs a warning"
+      ],
+      "dependencies": [8]
+    },
+    {
+      "id": 15,
+      "category": "core",
+      "title": "MCP Server setup (Express + SDK)",
+      "description": "Express server with MCP Streamable HTTP transport. Registers McpServer instance, sets up POST/GET /mcp routes, and handles session management.",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "Given the server is started on port 3000, when a POST /mcp request with a valid MCP initialize message is sent, then the server responds with a valid MCP initialize response and a session ID",
+        "Given an active MCP session, when a GET /mcp request with the session ID header is sent, then the server establishes an SSE stream",
+        "Given an invalid session ID, when a POST /mcp request is sent, then the server responds with HTTP 400 and an error JSON"
+      ],
+      "dependencies": [1, 3, 4]
+    },
+    {
+      "id": 16,
+      "category": "core",
+      "title": "Parameter validation",
+      "description": "ParameterValidator class with methods: validatePagination(limit, offset), validateQuery(query), validateSource(source, validSources), validateType(type, validTypes). Returns MCP error responses for invalid params.",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "Given limit=-1, when validatePagination is called, then it throws with message 'invalid parameter: limit must be a positive integer'",
+        "Given offset=-5, when validatePagination is called, then it throws with message 'invalid parameter: offset must be a non-negative integer'",
+        "Given query='', when validateQuery is called, then it throws with message 'invalid parameter: query must be a non-empty string'",
+        "Given source='nonexistent' and validSources=['hackernews','openai'], when validateSource is called, then it throws with message containing 'unknown source'"
+      ],
+      "dependencies": [1]
+    },
+    {
+      "id": 17,
+      "category": "core",
+      "title": "QueryService + semantic search (FR-001, FR-010)",
+      "description": "QueryService.searchContext(query, limit, offset): generates query embedding via EmbeddingService, performs cosine similarity search via ContentRepository, returns ranked results with total count.",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "Given 10 stored contents with embeddings, when searchContext('AI tools', 5, 0) is called, then it returns exactly 5 results sorted by cosine similarity descending, each with title, url, source, summary, date, category, tags, and similarity score",
+        "Given no matching content, when searchContext('xyznonexistent12345', 10, 0) is called, then it returns {results: [], total: 0}",
+        "Given the embedding service is unavailable, when searchContext is called, then it throws with message 'embedding service unavailable'"
+      ],
+      "dependencies": [5, 7, 15, 16]
+    },
+    {
+      "id": 18,
+      "category": "core",
+      "title": "get_trending MCP tool (FR-002)",
+      "description": "Register 'get_trending' tool with MCP server. Input: {limit?, offset?}. Validates params, delegates to QueryService.getTrending(), returns TrendingItem[] with total.",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "Given trending data exists, when Agent calls get_trending(), then it returns top 10 repos each with name, description, url, stars, weeklyGrowth, and topics",
+        "Given get_trending(limit=-1) is called, then MCP error 'invalid parameter: limit must be a positive integer' is returned",
+        "Given no trending data, when get_trending() is called, then it returns {results: [], total: 0}"
+      ],
+      "dependencies": [6, 15, 16, 17]
+    },
+    {
+      "id": 19,
+      "category": "core",
+      "title": "get_news MCP tool (FR-003, FR-004)",
+      "description": "Register 'get_news' tool with MCP server. Input: {type?, source?, limit?, offset?}. Validates params including source/type enums, delegates to QueryService.getNews(), returns NewsItem[] with total.",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "Given news entries exist, when Agent calls get_news(), then it returns top 10 entries sorted by date descending, each with title, url, source, summary, date, tags",
+        "Given get_news(type='model_updates', source='openai') is called, then only OpenAI model vendor entries are returned",
+        "Given get_news(source='nonexistent_source') is called, then MCP error 'invalid parameter: unknown source' is returned",
+        "Given get_news(type='invalid_type') is called, then MCP error 'invalid parameter: unknown type' is returned"
+      ],
+      "dependencies": [5, 15, 16, 17]
+    },
+    {
+      "id": 20,
+      "category": "extended",
+      "title": "HackerNewsAdapter",
+      "description": "Scrapes Hacker News front page to extract top stories. Returns RawItem[] with title, url, content (comments summary), and metadata.",
+      "priority": "medium",
+      "status": "failing",
+      "verification_steps": [
+        "Given a valid HackerNews HTML page, when HackerNewsAdapter.fetch(config) is called, then it returns RawItem[] where each item has title, url, and content extracted from the page",
+        "Given the HN page is unreachable, when fetch() is called, then it throws an error handled by the pipeline retry policy"
+      ],
+      "dependencies": [8]
+    },
+    {
+      "id": 21,
+      "category": "extended",
+      "title": "TechCrunchAdapter",
+      "description": "Scrapes TechCrunch AI section using cheerio with CSS selectors from config. Returns RawItem[] with article title, url, summary, date, author.",
+      "priority": "medium",
+      "status": "failing",
+      "verification_steps": [
+        "Given a valid TechCrunch HTML page, when TechCrunchAdapter.fetch(config) is called, then it returns RawItem[] with title, url, content, and metadata including author and date",
+        "Given config contains CSS selectors {title: '.article-title', content: '.article-body'}, when fetch parses HTML, then it uses those selectors to extract data"
+      ],
+      "dependencies": [8]
+    },
+    {
+      "id": 22,
+      "category": "extended",
+      "title": "TheVergeAdapter",
+      "description": "Scrapes The Verge AI/tech section using cheerio.",
+      "priority": "medium",
+      "status": "failing",
+      "verification_steps": [
+        "Given a valid The Verge HTML page, when TheVergeAdapter.fetch(config) is called, then it returns RawItem[] with title, url, content, and metadata"
+      ],
+      "dependencies": [8]
+    },
+    {
+      "id": 23,
+      "category": "extended",
+      "title": "ArsAdapter",
+      "description": "Scrapes Ars Technica AI/tech section using cheerio.",
+      "priority": "medium",
+      "status": "failing",
+      "verification_steps": [
+        "Given a valid Ars Technica HTML page, when ArsAdapter.fetch(config) is called, then it returns RawItem[] with title, url, content, and metadata"
+      ],
+      "dependencies": [8]
+    },
+    {
+      "id": 24,
+      "category": "extended",
+      "title": "AieraAdapter",
+      "description": "Scrapes aiera.com.cn (Chinese AI news) using cheerio.",
+      "priority": "medium",
+      "status": "failing",
+      "verification_steps": [
+        "Given a valid aiera.com.cn HTML page, when AieraAdapter.fetch(config) is called, then it returns RawItem[] with Chinese-language title, url, content, and metadata"
+      ],
+      "dependencies": [8]
+    },
+    {
+      "id": 25,
+      "category": "extended",
+      "title": "AlmostHumanAdapter",
+      "description": "Scrapes almosthuman.cn (Chinese AI news) using cheerio.",
+      "priority": "medium",
+      "status": "failing",
+      "verification_steps": [
+        "Given a valid almosthuman.cn HTML page, when AlmostHumanAdapter.fetch(config) is called, then it returns RawItem[] with Chinese-language title, url, content, and metadata"
+      ],
+      "dependencies": [8]
+    },
+    {
+      "id": 26,
+      "category": "extended",
+      "title": "QbitaiAdapter",
+      "description": "Scrapes qbitai.com (Chinese AI news / 量子位) using cheerio.",
+      "priority": "medium",
+      "status": "failing",
+      "verification_steps": [
+        "Given a valid qbitai.com HTML page, when QbitaiAdapter.fetch(config) is called, then it returns RawItem[] with Chinese-language title, url, content, and metadata"
+      ],
+      "dependencies": [8]
+    },
+    {
+      "id": 27,
+      "category": "extended",
+      "title": "OpenAIBlogAdapter",
+      "description": "Scrapes OpenAI blog for model release announcements using cheerio.",
+      "priority": "medium",
+      "status": "failing",
+      "verification_steps": [
+        "Given a valid OpenAI blog HTML page, when OpenAIBlogAdapter.fetch(config) is called, then it returns RawItem[] with title, url, content, and metadata including model_name and release_type where detectable"
+      ],
+      "dependencies": [8]
+    },
+    {
+      "id": 28,
+      "category": "extended",
+      "title": "AnthropicBlogAdapter",
+      "description": "Scrapes Anthropic blog for model release announcements using cheerio.",
+      "priority": "medium",
+      "status": "failing",
+      "verification_steps": [
+        "Given a valid Anthropic blog HTML page, when AnthropicBlogAdapter.fetch(config) is called, then it returns RawItem[] with title, url, content, and metadata"
+      ],
+      "dependencies": [8]
+    },
+    {
+      "id": 29,
+      "category": "extended",
+      "title": "GoogleAIBlogAdapter",
+      "description": "Scrapes Google AI Blog for model release announcements using cheerio.",
+      "priority": "medium",
+      "status": "failing",
+      "verification_steps": [
+        "Given a valid Google AI Blog HTML page, when GoogleAIBlogAdapter.fetch(config) is called, then it returns RawItem[] with title, url, content, and metadata"
+      ],
+      "dependencies": [8]
+    },
+    {
+      "id": 30,
+      "category": "extended",
+      "title": "MetaAIBlogAdapter",
+      "description": "Scrapes Meta AI Blog for model release announcements using cheerio.",
+      "priority": "medium",
+      "status": "failing",
+      "verification_steps": [
+        "Given a valid Meta AI Blog HTML page, when MetaAIBlogAdapter.fetch(config) is called, then it returns RawItem[] with title, url, content, and metadata"
+      ],
+      "dependencies": [8]
+    },
+    {
+      "id": 31,
+      "category": "extended",
+      "title": "Star time-series (FR-002a)",
+      "description": "During GitHub data collection, record daily star counts in star_history table. PipelineService calls TrendingRepository.recordStarCount() for each crawled repo.",
+      "priority": "medium",
+      "status": "failing",
+      "verification_steps": [
+        "Given GitHubApiAdapter returns repo with stars=1500, when pipeline processes it, then TrendingRepository.recordStarCount(repoUrl, 1500) is called and a star_history record with today's date is created",
+        "Given a repo already has a star_history entry for today, when recordStarCount is called again, then it updates the existing entry (UPSERT) rather than creating a duplicate"
+      ],
+      "dependencies": [6, 12, 14]
+    },
+    {
+      "id": 32,
+      "category": "extended",
+      "title": "Trending classification (FR-002b)",
+      "description": "When returning trending results, include GitHub topic labels as the category/topics field. Topics come from GitHubApiAdapter metadata.",
+      "priority": "medium",
+      "status": "failing",
+      "verification_steps": [
+        "Given a repo with GitHub topics ['machine-learning', 'python'], when included in get_trending results, then its topics field contains ['machine-learning', 'python']",
+        "Given a repo with no GitHub topics, when included in get_trending results, then its topics field is an empty array []"
+      ],
+      "dependencies": [6, 14, 18]
+    },
+    {
+      "id": 33,
+      "category": "non-functional",
+      "title": "Health check endpoint (NFR-005)",
+      "description": "GET /health returns JSON with system status, DB connectivity check, and embedding service availability. Returns 200 with component status.",
+      "priority": "low",
+      "status": "failing",
+      "verification_steps": [
+        "Given DB is connected and embedding service is reachable, when GET /health is called, then response is 200 with {status: 'ok', components: {db: 'ok', embedding: 'ok'}, uptime: <number>}",
+        "Given DB is disconnected, when GET /health is called, then response is 200 with {status: 'degraded', components: {db: 'error', embedding: 'ok'}}"
+      ],
+      "dependencies": [5, 7, 15]
+    },
+    {
+      "id": 34,
+      "category": "non-functional",
+      "title": "Docker deployment (CON-007)",
+      "description": "Multi-stage Dockerfile + docker-compose.yml with app + PostgreSQL/pgvector services. Supports one-command startup.",
+      "priority": "low",
+      "status": "failing",
+      "verification_steps": [
+        "Given Docker is installed, when 'docker compose up -d' is run, then both app and db services start successfully",
+        "Given services are running, when 'curl http://localhost:3000/health' is called, then it returns 200 with status 'ok'"
+      ],
+      "dependencies": [15, 33]
+    },
+    {
+      "id": 35,
+      "category": "non-functional",
+      "title": "Structured JSON logging (NFR-004)",
+      "description": "Verify all system components (server, pipeline, adapters, repositories) output JSON-formatted logs via pino. No console.log usage.",
+      "priority": "low",
+      "status": "failing",
+      "verification_steps": [
+        "Given the system is running, when any component logs a message, then the output is a valid JSON line with timestamp, level, and msg fields",
+        "Given a pipeline run completes, when reviewing logs, then each adapter fetch, dedup decision, and pipeline summary is logged in JSON format"
+      ],
+      "dependencies": [4, 12]
+    },
+    {
+      "id": 36,
+      "category": "non-functional",
+      "title": "Module independence (NFR-003)",
+      "description": "Verify collection, processing, and query modules can be tested in isolation with their own test suites.",
+      "priority": "low",
+      "status": "failing",
+      "verification_steps": [
+        "Given the adapters module, when running 'npx vitest run src/adapters/', then adapter tests execute independently without requiring the MCP server or pipeline",
+        "Given the services module, when running 'npx vitest run src/services/', then service tests execute with mocked repositories",
+        "Given the server module, when running 'npx vitest run src/server/', then MCP tool tests execute with mocked services"
+      ],
+      "dependencies": [5, 7, 8, 12, 15]
+    },
+    {
+      "id": 37,
+      "category": "non-functional",
+      "title": "Data source extensibility (NFR-002)",
+      "description": "Verify that a new data source can be added with only configuration changes (new adapter class + source_configs row), no changes to pipeline or query code.",
+      "priority": "low",
+      "status": "failing",
+      "verification_steps": [
+        "Given a new TestAdapter implementing SourceAdapter interface, when registered in SourceAdapterRegistry and a source_configs row is added with enabled=true, then PipelineService.runDaily() picks it up and processes its output through the full pipeline without any changes to PipelineService or QueryService code"
+      ],
+      "dependencies": [8, 12]
+    }
+  ]
+}

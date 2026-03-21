@@ -1,0 +1,86 @@
+# Athena — Service Lifecycle Guide
+
+> User-editable. Claude reads this file before managing services. Update when ports change or new services are added.
+
+## Services
+
+| Service Name | Port | Start Command | Stop Command | Verify URL |
+|---|---|---|---|---|
+| Athena MCP Server | 3000 | `node dist/index.js` | Kill by PID or port | `http://localhost:3000/health` |
+| PostgreSQL | 5432 | `docker compose up -d db` | `docker compose down` | `pg_isready -U athena -h localhost` |
+
+## Start All Services
+
+### PostgreSQL (via Docker)
+
+```bash
+# Unix/macOS
+docker compose up -d db
+sleep 3
+docker compose logs db --tail=10
+# → Verify "database system is ready to accept connections"
+```
+
+```powershell
+# Windows
+docker compose up -d db
+Start-Sleep -Seconds 3
+docker compose logs db --tail 10
+```
+
+### Athena MCP Server
+
+```bash
+# Unix/macOS
+node dist/index.js > /tmp/svc-athena-start.log 2>&1 &
+sleep 3
+head -30 /tmp/svc-athena-start.log
+# → Extract PID from output; record in task-progress.md
+```
+
+```powershell
+# Windows
+cmd /c "start /b node dist/index.js > %TEMP%\svc-athena-start.log 2>&1"
+Start-Sleep -Seconds 3
+Get-Content $env:TEMP\svc-athena-start.log -TotalCount 30
+```
+
+## Verify Services Running
+
+```bash
+# PostgreSQL
+pg_isready -U athena -h localhost -p 5432
+
+# Athena MCP Server
+curl -f http://localhost:3000/health
+```
+
+## Stop All Services
+
+```bash
+# By PID (preferred — use PID recorded in task-progress.md)
+kill <PID>                              # Unix/macOS
+taskkill /F /PID <PID>                  # Windows
+
+# By port (fallback)
+lsof -ti :3000 | xargs kill -9          # Unix/macOS
+for /f "tokens=5" %a in ('netstat -ano ^| findstr :3000') do taskkill /F /PID %a  # Windows
+
+# PostgreSQL
+docker compose down
+```
+
+## Verify Services Stopped
+
+```bash
+lsof -i :3000                           # Unix/macOS — expect no output
+lsof -i :5432                           # Unix/macOS — expect no output
+netstat -ano | findstr :3000            # Windows — expect no output
+```
+
+## Restart Protocol (4 steps)
+
+1. **Kill** — Stop All Services (by PID from task-progress.md, or by port)
+2. **Verify dead** — run Verify Services Stopped; poll port max 5 seconds — must not respond
+3. **Start** — run Start All Services with output capture → `head -30` → extract new PID/port → update task-progress.md
+4. **Verify alive** — run Verify Services Running; poll health endpoint max 10 seconds — must respond
