@@ -7,6 +7,7 @@ Runnable examples demonstrating completed features. Each example corresponds to 
 | # | Feature | File | How to run |
 |---|---------|------|------------|
 | 2 | DB schema + Drizzle migration | `02-db-schema.ts` | `npx tsx examples/02-db-schema.ts` |
+| 3 | Config module | `03-config-module.ts` | `npx tsx examples/03-config-module.ts` |
 
 ---
 
