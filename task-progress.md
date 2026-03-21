@@ -1,7 +1,7 @@
 # Task Progress — Athena
 
 ## Current State
-Progress: 1/37 · Last: #1 Project skeleton + build config (2026-03-22) · Next: #2 DB schema + Drizzle migration
+Progress: 2/37 · Last: #2 DB schema + Drizzle migration (2026-03-22) · Next: #3 Config module
 
 ---
 
@@ -20,4 +20,12 @@ Progress: 1/37 · Last: #1 Project skeleton + build config (2026-03-22) · Next:
 - **TDD**: 8 tests (7 unit + 1 integration), all pass
 - **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (coverage N/A — skeleton), Gate 2 PASS (no business logic), Gate 3 PASS (8/8)
 - **ST**: 3 test cases (2 FUNC + 1 BNDRY), all PASS
+- **Status**: PASSING
+
+### Session 2 — Feature #2 (2026-03-22)
+- **Feature**: #2 DB schema + Drizzle migration
+- **TDD**: 41 tests (40 unit + 1 integration), all pass
+- **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (92.1% line, 85.71% branch), Gate 2 PASS (84.54% mutation), Gate 3 PASS (49/49)
+- **ST**: 5 test cases (3 FUNC + 2 BNDRY), all PASS
+- **Review**: Fixed missing FK on star_history.repo_url, added DESC on contents.date index
 - **Status**: PASSING

@@ -82,7 +82,9 @@
       "title": "DB schema + Drizzle migration",
       "description": "Define Drizzle ORM schema for contents, star_history, source_configs, and pipeline_runs tables. Include pgvector vector column type. Create and run initial migration.",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
+      "st_case_path": "docs/test-cases/feature-2-db-schema-drizzle-migration.md",
+      "st_case_count": 5,
       "verification_steps": [
         "Given a running PostgreSQL with pgvector extension, when running 'npx drizzle-kit push', then all 4 tables are created: contents, star_history, source_configs, pipeline_runs",
         "Given the contents table, when inspecting its columns, then it has: id (UUID PK), title, url (UNIQUE), source, content, date, category, tags (text[]), author, language, summary, source_specific (JSONB), embedding (vector), embedding_status, created_at, updated_at",
