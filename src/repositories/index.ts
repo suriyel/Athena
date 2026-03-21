@@ -4,3 +4,6 @@ export type {
   ContentItemWithSimilarity,
   InsertContent,
 } from './content-repository.js';
+
+export { TrendingRepository } from './trending-repository.js';
+export type { TrendingItem } from './trending-repository.js';
