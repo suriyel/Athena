@@ -8,6 +8,7 @@
 - Feature #2: DB schema + Drizzle migration (contents, star_history, source_configs, pipeline_runs tables with pgvector support)
 - Feature #3: Config module (dotenv-based config with DATABASE_URL validation, sensible defaults, NaN fallback)
 - Feature #4: Logger module (pino-based JSON structured logging, configurable LOG_LEVEL)
+- Feature #5: ContentRepository (CRUD + vector search — insert, findByUrl, semanticSearch with pgvector cosine, findBySource, findNews with model_updates filter, countByQuery)
 
 ### Changed
 - (none yet)

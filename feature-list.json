@@ -131,7 +131,9 @@
       "title": "ContentRepository (CRUD + vector search)",
       "description": "Repository for the contents table. Methods: insert, findByUrl, semanticSearch (pgvector cosine), findBySource, findNews, countByQuery. Uses Drizzle ORM.",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
+      "st_case_path": "docs/test-cases/feature-5-content-repository.md",
+      "st_case_count": 5,
       "verification_steps": [
         "Given an empty contents table, when insert({title:'Test', url:'https://example.com/1', source:'test', ...}) is called, then the record is stored and findByUrl('https://example.com/1') returns it with all fields",
         "Given 5 contents with embeddings, when semanticSearch(queryVector, limit=3, offset=0) is called, then 3 results are returned sorted by cosine similarity descending",

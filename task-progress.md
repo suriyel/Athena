@@ -1,7 +1,7 @@
 # Task Progress — Athena
 
 ## Current State
-Progress: 4/37 · Last: #4 Logger module (2026-03-22) · Next: #16 Parameter validation
+Progress: 5/37 · Last: #5 ContentRepository (2026-03-22) · Next: #6 TrendingRepository
 
 ---
 
@@ -42,4 +42,12 @@ Progress: 4/37 · Last: #4 Logger module (2026-03-22) · Next: #16 Parameter val
 - **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (92.1% line, 85.71% branch), Gate 2 PASS (84.54% mutation), Gate 3 PASS (49/49)
 - **ST**: 5 test cases (3 FUNC + 2 BNDRY), all PASS
 - **Review**: Fixed missing FK on star_history.repo_url, added DESC on contents.date index
+- **Status**: PASSING
+
+### Session 3 — Feature #5 (2026-03-22)
+- **Feature**: #5 ContentRepository (CRUD + vector search)
+- **TDD**: 29 tests (28 unit + 1 integration), all pass
+- **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (96.46% line, 87.87% branch), Gate 2 PASS (86% mutation), Gate 3 PASS (101/101)
+- **ST**: 5 test cases (3 FUNC + 2 BNDRY), all PASS
+- **Review**: Added findNews('all',...) test per VS-3 spec; created example file
 - **Status**: PASSING
