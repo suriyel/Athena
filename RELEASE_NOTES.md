@@ -9,6 +9,7 @@
 - Feature #3: Config module (dotenv-based config with DATABASE_URL validation, sensible defaults, NaN fallback)
 - Feature #4: Logger module (pino-based JSON structured logging, configurable LOG_LEVEL)
 - Feature #5: ContentRepository (CRUD + vector search — insert, findByUrl, semanticSearch with pgvector cosine, findBySource, findNews with model_updates filter, countByQuery)
+- Feature #6: TrendingRepository (star time-series — recordStarCount with upsert, getGrowth with sliding window, findTrending with CTE-based weekly growth ranking)
 
 ### Changed
 - (none yet)

@@ -1,7 +1,7 @@
 # Task Progress — Athena
 
 ## Current State
-Progress: 5/37 · Last: #5 ContentRepository (2026-03-22) · Next: #6 TrendingRepository
+Progress: 6/37 · Last: #6 TrendingRepository (2026-03-22) · Next: #7 EmbeddingService
 
 ---
 
@@ -50,4 +50,12 @@ Progress: 5/37 · Last: #5 ContentRepository (2026-03-22) · Next: #6 TrendingRe
 - **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (96.46% line, 87.87% branch), Gate 2 PASS (86% mutation), Gate 3 PASS (101/101)
 - **ST**: 5 test cases (3 FUNC + 2 BNDRY), all PASS
 - **Review**: Added findNews('all',...) test per VS-3 spec; created example file
+- **Status**: PASSING
+
+### Session 3b — Feature #6 (2026-03-22)
+- **Feature**: #6 TrendingRepository (star time-series)
+- **TDD**: 31 tests (30 unit + 1 integration), all pass
+- **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (96.82% line, 94.73% branch), Gate 2 PASS (85.71% mutation), Gate 3 PASS (132/132)
+- **ST**: 5 test cases (3 FUNC + 2 BNDRY), all PASS
+- **Review**: PASS — all checklists compliant, date helpers extracted for testability
 - **Status**: PASSING

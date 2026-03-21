@@ -147,7 +147,9 @@
       "title": "TrendingRepository (star time-series)",
       "description": "Repository for star_history table. Methods: recordStarCount, getGrowth (weekly), findTrending (ordered by growth).",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
+      "st_case_path": "docs/test-cases/feature-6-trending-repository.md",
+      "st_case_count": 5,
       "verification_steps": [
         "Given a repository URL with 7 days of star history (100, 105, 110, 115, 120, 125, 150), when getGrowth(repoUrl, 7) is called, then it returns 50 (150 - 100)",
         "Given a repository URL with only 3 days of star history (100, 120, 130), when getGrowth(repoUrl, 7) is called, then it returns 30 (130 - 100) using available data",
