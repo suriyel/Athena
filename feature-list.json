@@ -115,7 +115,9 @@
       "title": "Logger module",
       "description": "Pino-based JSON structured logger. All log output is JSON with timestamp, level, message, and optional context fields. Configurable log level via LOG_LEVEL env var.",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
+      "st_case_path": "docs/test-cases/feature-4-logger-module.md",
+      "st_case_count": 4,
       "verification_steps": [
         "Given LOG_LEVEL=info, when logger.info('test message', {key: 'value'}) is called, then output is a valid JSON line containing level='info', msg='test message', key='value', and a timestamp",
         "Given LOG_LEVEL=warn, when logger.info('test') is called, then no output is produced (info < warn)",

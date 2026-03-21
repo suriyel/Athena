@@ -1,7 +1,7 @@
 # Task Progress — Athena
 
 ## Current State
-Progress: 3/37 · Last: #3 Config module (2026-03-22) · Next: #4 Logger module
+Progress: 4/37 · Last: #4 Logger module (2026-03-22) · Next: #16 Parameter validation
 
 ---
 
@@ -26,6 +26,13 @@ Progress: 3/37 · Last: #3 Config module (2026-03-22) · Next: #4 Logger module
 - **Feature**: #3 Config module
 - **TDD**: 12 tests (11 unit + 1 integration), all pass
 - **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (100% line, 94.11% branch), Gate 2 PASS (88.89% mutation), Gate 3 PASS (61/61)
+- **ST**: 4 test cases (2 FUNC + 2 BNDRY), all PASS
+- **Status**: PASSING
+
+### Session 2b — Feature #4 (2026-03-22)
+- **Feature**: #4 Logger module
+- **TDD**: 11 tests, all pass
+- **Quality**: Gate 0 PASS, Gate 1 PASS (100% line, 100% branch), Gate 2 PASS (84.62% mutation), Gate 3 PASS (72/72)
 - **ST**: 4 test cases (2 FUNC + 2 BNDRY), all PASS
 - **Status**: PASSING
 
