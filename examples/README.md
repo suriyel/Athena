@@ -9,6 +9,7 @@ Runnable examples demonstrating completed features. Each example corresponds to 
 | 2 | DB schema + Drizzle migration | `02-db-schema.ts` | `npx tsx examples/02-db-schema.ts` |
 | 3 | Config module | `03-config-module.ts` | `npx tsx examples/03-config-module.ts` |
 | 4 | Logger module | `04-logger-module.ts` | `npx tsx examples/04-logger-module.ts` |
+| 5 | ContentRepository (CRUD + vector search) | `05-content-repository.ts` | `npx tsx examples/05-content-repository.ts` |
 
 ---
 
