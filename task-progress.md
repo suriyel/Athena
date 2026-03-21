@@ -1,7 +1,7 @@
 # Task Progress — Athena
 
 ## Current State
-Progress: 2/37 · Last: #2 DB schema + Drizzle migration (2026-03-22) · Next: #3 Config module
+Progress: 3/37 · Last: #3 Config module (2026-03-22) · Next: #4 Logger module
 
 ---
 
@@ -20,6 +20,13 @@ Progress: 2/37 · Last: #2 DB schema + Drizzle migration (2026-03-22) · Next: #
 - **TDD**: 8 tests (7 unit + 1 integration), all pass
 - **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (coverage N/A — skeleton), Gate 2 PASS (no business logic), Gate 3 PASS (8/8)
 - **ST**: 3 test cases (2 FUNC + 1 BNDRY), all PASS
+- **Status**: PASSING
+
+### Session 2a — Feature #3 (2026-03-22)
+- **Feature**: #3 Config module
+- **TDD**: 12 tests (11 unit + 1 integration), all pass
+- **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (100% line, 94.11% branch), Gate 2 PASS (88.89% mutation), Gate 3 PASS (61/61)
+- **ST**: 4 test cases (2 FUNC + 2 BNDRY), all PASS
 - **Status**: PASSING
 
 ### Session 2 — Feature #2 (2026-03-22)

@@ -98,7 +98,9 @@
       "title": "Config module",
       "description": "Centralized configuration using dotenv. Load and validate DATABASE_URL, DASHSCOPE_API_KEY, GITHUB_TOKEN, CRON_SCHEDULE, PORT, LOG_LEVEL, DEDUP_THRESHOLD from .env with sensible defaults.",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
+      "st_case_path": "docs/test-cases/feature-3-config-module.md",
+      "st_case_count": 4,
       "verification_steps": [
         "Given a .env file with DATABASE_URL and DASHSCOPE_API_KEY, when config module loads, then config.databaseUrl and config.dashscopeApiKey are populated with correct values",
         "Given no CRON_SCHEDULE in .env, when config module loads, then config.cronSchedule defaults to '0 2 * * *'",

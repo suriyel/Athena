@@ -6,6 +6,7 @@
 - Initial project scaffold
 - Feature #1: Project skeleton + build config (TypeScript, vitest, stryker, 3-layer directory structure)
 - Feature #2: DB schema + Drizzle migration (contents, star_history, source_configs, pipeline_runs tables with pgvector support)
+- Feature #3: Config module (dotenv-based config with DATABASE_URL validation, sensible defaults, NaN fallback)
 
 ### Changed
 - (none yet)
