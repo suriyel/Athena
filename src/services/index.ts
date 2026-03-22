@@ -3,3 +3,6 @@ export type { EmbeddingServiceOptions } from './embedding-service.js';
 
 export { normalizeItem } from './normalizer.js';
 export type { NormalizedItem } from './normalizer.js';
+
+export { UrlDeduplicationService } from './url-dedup-service.js';
+export type { DuplicateCheckResult, ProcessItemResult } from './url-dedup-service.js';
