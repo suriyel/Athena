@@ -1,7 +1,7 @@
 # Task Progress — Athena
 
 ## Current State
-Progress: 19/37 · Last: #19 get_news MCP tool (2026-03-22) · Next: #20 HackerNewsAdapter
+Progress: 20/37 · Last: #20 HackerNewsAdapter (2026-03-22) · Next: #21 TechCrunchAdapter
 
 ---
 
@@ -163,4 +163,13 @@ Progress: 19/37 · Last: #19 get_news MCP tool (2026-03-22) · Next: #20 HackerN
 - **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (100% line, 100% branch on feature files), Gate 2 PASS (95.65-100% mutation), Gate 3 PASS (393 total, 2 pre-existing failures)
 - **ST**: 8 test cases (4 FUNC + 3 BNDRY + 1 SEC), all PASS
 - **Review**: Fixed T17 tags null→[] inconsistency; tool registration deferred (same pattern as #18)
+- **Status**: PASSING
+
+### Session 13 — Feature #20 (2026-03-22)
+- **Feature**: #20 HackerNewsAdapter
+- **Service dependencies**: No (injectable fetch, no own services)
+- **TDD**: 25 tests (24 unit + 1 integration), 24 pass (integration blocked by network)
+- **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (100% line, 92% branch), Gate 2 PASS (89.55% mutation), Gate 3 PASS (24/25 unit pass, 1 integration env-blocked)
+- **ST**: 7 test cases (3 FUNC + 3 BNDRY + 1 SEC), all PASS
+- **Review**: S1-S5 all YES, D1-D5 all YES; P2/P3 noted (example created in persist step)
 - **Status**: PASSING

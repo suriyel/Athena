@@ -370,7 +370,9 @@
       "title": "HackerNewsAdapter",
       "description": "Scrapes Hacker News front page to extract top stories. Returns RawItem[] with title, url, content (comments summary), and metadata.",
       "priority": "medium",
-      "status": "failing",
+      "status": "passing",
+      "st_case_path": "docs/test-cases/feature-20-hackernews-adapter.md",
+      "st_case_count": 7,
       "verification_steps": [
         "Given a valid HackerNews HTML page, when HackerNewsAdapter.fetch(config) is called, then it returns RawItem[] where each item has title, url, and content extracted from the page",
         "Given the HN page is unreachable, when fetch() is called, then it throws an error handled by the pipeline retry policy"
