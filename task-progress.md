@@ -1,7 +1,7 @@
 # Task Progress — Athena
 
 ## Current State
-Progress: 25/37 · Last: #25 AlmostHumanAdapter (2026-03-22) · Next: #26 QbitaiAdapter
+Progress: 26/37 · Last: #26 QbitaiAdapter (2026-03-22) · Next: #27 OpenAIBlogAdapter
 
 ---
 
@@ -212,6 +212,15 @@ Progress: 25/37 · Last: #25 AlmostHumanAdapter (2026-03-22) · Next: #26 Qbitai
 
 ### Session 18 — Feature #25 (2026-03-22)
 - **Feature**: #25 AlmostHumanAdapter
+- **Service dependencies**: No (injectable fetch, CSS selectors from config)
+- **TDD**: 19 tests (18 unit + 1 integration), all pass
+- **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (100% line, 94.73% branch), Gate 2 PASS (88.41% mutation), Gate 3 PASS (19/19)
+- **ST**: 7 test cases (3 FUNC + 3 BNDRY + 1 SEC), all PASS
+- **Review**: PASS — S1-S5, D1-D5, R1-R3 all YES
+- **Status**: PASSING
+
+### Session 19 — Feature #26 (2026-03-22)
+- **Feature**: #26 QbitaiAdapter
 - **Service dependencies**: No (injectable fetch, CSS selectors from config)
 - **TDD**: 19 tests (18 unit + 1 integration), all pass
 - **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (100% line, 94.73% branch), Gate 2 PASS (88.41% mutation), Gate 3 PASS (19/19)
