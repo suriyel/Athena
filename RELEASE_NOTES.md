@@ -16,7 +16,8 @@
 - Feature #10: URL deduplication (UrlDeduplicationService — checkDuplicate + processItem, skips duplicate URLs with logging, delegates to ContentRepository.findByUrl)
 - Feature #11: Semantic deduplication (SemanticDeduplicationService — checkSemantic with configurable cosine similarity threshold, delegates to ContentRepository.semanticSearch)
 - Feature #12: PipelineService (daily data collection pipeline — RetryPolicy with 3x exponential backoff factor 4, CronScheduler with node-cron, PipelineService orchestrating adapters → normalize → URL dedup → embed → semantic dedup → store, pipeline_runs tracking)
-- Feature #13: GitHubTrendingAdapter (scrapes github.com/trending with cheerio, extracts owner/repo, description, stars, language, todayStars as RawItem[])
+- Feature #13: GitHubTrendingAdapter
+- Feature #14: GitHubApiAdapter (GitHub REST API v3 — fetch repo details with stars, forks, open_issues, topics; optional token auth with unauthenticated fallback) (scrapes github.com/trending with cheerio, extracts owner/repo, description, stars, language, todayStars as RawItem[])
 
 ### Changed
 - (none yet)

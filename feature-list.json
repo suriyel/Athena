@@ -273,7 +273,9 @@
       "title": "GitHubApiAdapter",
       "description": "Uses GitHub REST API v3 to fetch repository details (description, stars, forks, open_issues, topics) for trending repos. Complements GitHubTrendingAdapter with detailed data.",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
+      "st_case_path": "docs/test-cases/feature-14-github-api-adapter.md",
+      "st_case_count": 5,
       "verification_steps": [
         "Given a valid GITHUB_TOKEN, when GitHubApiAdapter.fetch(config) is called with a list of repo full_names, then it returns RawItem[] with detailed metadata including stars, forks, open_issues, and topics arrays",
         "Given no GITHUB_TOKEN, when fetch() is called, then it still works using unauthenticated API (lower rate limit) and logs a warning"

@@ -1,7 +1,7 @@
 # Task Progress — Athena
 
 ## Current State
-Progress: 13/37 · Last: #12 PipelineService (2026-03-22) · Next: #14 GitHubApiAdapter
+Progress: 14/37 · Last: #14 GitHubApiAdapter (2026-03-22) · Next: #15 MCP Server setup
 
 ---
 
@@ -114,4 +114,12 @@ Progress: 13/37 · Last: #12 PipelineService (2026-03-22) · Next: #14 GitHubApi
 - **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (97.94% line, 94.27% branch), Gate 2 PASS (85.48% mutation), Gate 3 PASS (277/277)
 - **ST**: 5 test cases (3 FUNC + 2 BNDRY), all PASS
 - **Review**: PASS — fixed pipeline_run 'failed' status per state diagram; added examples
+- **Status**: PASSING
+
+### Session 8b — Feature #14 (2026-03-22)
+- **Feature**: #14 GitHubApiAdapter
+- **TDD**: 17 tests (16 unit + 1 real GitHub API integration), all pass
+- **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (100% line, 93.1% branch), Gate 2 PASS (87.84% mutation), Gate 3 PASS (294/294)
+- **ST**: 5 test cases (3 FUNC + 2 BNDRY), all PASS
+- **Review**: PASS — minor doc-level findings only
 - **Status**: PASSING
