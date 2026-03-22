@@ -163,7 +163,9 @@
       "title": "EmbeddingService (DashScope API)",
       "description": "Wraps Alibaba Tongyi DashScope embedding API. Methods: generateEmbedding(text), generateBatchEmbeddings(texts[]), isAvailable(). Handles rate limiting and errors.",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
+      "st_case_path": "docs/test-cases/feature-7-embedding-service.md",
+      "st_case_count": 5,
       "verification_steps": [
         "Given a valid DASHSCOPE_API_KEY, when generateEmbedding('Hello world') is called, then it returns a number[] vector of the expected dimension (1024)",
         "Given the DashScope API returns 429, when generateEmbedding is called, then it retries up to 2 times with delay before throwing EmbeddingUnavailableError",

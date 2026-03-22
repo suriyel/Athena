@@ -1,7 +1,7 @@
 # Task Progress — Athena
 
 ## Current State
-Progress: 6/37 · Last: #6 TrendingRepository (2026-03-22) · Next: #7 EmbeddingService
+Progress: 7/37 · Last: #7 EmbeddingService (2026-03-22) · Next: #8 SourceAdapter interface + Registry
 
 ---
 
@@ -58,4 +58,12 @@ Progress: 6/37 · Last: #6 TrendingRepository (2026-03-22) · Next: #7 Embedding
 - **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (96.82% line, 94.73% branch), Gate 2 PASS (85.71% mutation), Gate 3 PASS (132/132)
 - **ST**: 5 test cases (3 FUNC + 2 BNDRY), all PASS
 - **Review**: PASS — all checklists compliant, date helpers extracted for testability
+- **Status**: PASSING
+
+### Session 4 — Feature #7 (2026-03-22)
+- **Feature**: #7 EmbeddingService (DashScope API)
+- **TDD**: 39 tests (38 unit + 1 real DashScope API integration), all pass
+- **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (98.33% line, 97.22% branch), Gate 2 PASS (83.96% mutation), Gate 3 PASS (171/171)
+- **ST**: 5 test cases (3 FUNC + 2 BNDRY), all PASS
+- **Review**: PASS — documented deviations (1536 dim, compatible-mode URL), minor precondition gaps noted
 - **Status**: PASSING
