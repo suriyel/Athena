@@ -18,6 +18,7 @@
 - Feature #12: PipelineService (daily data collection pipeline — RetryPolicy with 3x exponential backoff factor 4, CronScheduler with node-cron, PipelineService orchestrating adapters → normalize → URL dedup → embed → semantic dedup → store, pipeline_runs tracking)
 - Feature #13: GitHubTrendingAdapter
 - Feature #14: GitHubApiAdapter (GitHub REST API v3 — fetch repo details with stars, forks, open_issues, topics; optional token auth with unauthenticated fallback) (scrapes github.com/trending with cheerio, extracts owner/repo, description, stars, language, todayStars as RawItem[])
+- Feature #15: MCP Server setup (Express + MCP SDK Streamable HTTP transport — POST/GET/DELETE /mcp routes, session management with per-session StreamableHTTPServerTransport, McpServer instance for tool registration)
 
 ### Changed
 - (none yet)

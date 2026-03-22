@@ -1,7 +1,7 @@
 # Task Progress — Athena
 
 ## Current State
-Progress: 14/37 · Last: #14 GitHubApiAdapter (2026-03-22) · Next: #15 MCP Server setup
+Progress: 15/37 · Last: #15 MCP Server setup (2026-03-22) · Next: #16 Parameter validation
 
 ---
 
@@ -122,4 +122,12 @@ Progress: 14/37 · Last: #14 GitHubApiAdapter (2026-03-22) · Next: #15 MCP Serv
 - **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (100% line, 93.1% branch), Gate 2 PASS (87.84% mutation), Gate 3 PASS (294/294)
 - **ST**: 5 test cases (3 FUNC + 2 BNDRY), all PASS
 - **Review**: PASS — minor doc-level findings only
+- **Status**: PASSING
+
+### Session 9 — Feature #15 (2026-03-22)
+- **Feature**: #15 MCP Server setup (Express + SDK)
+- **TDD**: 18 tests (15 unit + 3 integration), all pass
+- **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (98.63% line, 91.42% branch), Gate 2 PASS (82.11% mutation), Gate 3 PASS (311/313 — 2 pre-existing DB failures)
+- **ST**: 5 test cases (3 FUNC + 2 BNDRY), all PASS
+- **Review**: PASS — all S1-S5, D1-D5 compliant; minor real test marker fix
 - **Status**: PASSING

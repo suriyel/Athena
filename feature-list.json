@@ -288,7 +288,9 @@
       "title": "MCP Server setup (Express + SDK)",
       "description": "Express server with MCP Streamable HTTP transport. Registers McpServer instance, sets up POST/GET /mcp routes, and handles session management.",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
+      "st_case_path": "docs/test-cases/feature-15-mcp-server-setup.md",
+      "st_case_count": 5,
       "verification_steps": [
         "Given the server is started on port 3000, when a POST /mcp request with a valid MCP initialize message is sent, then the server responds with a valid MCP initialize response and a session ID",
         "Given an active MCP session, when a GET /mcp request with the session ID header is sent, then the server establishes an SSE stream",
