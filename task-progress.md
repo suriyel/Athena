@@ -1,7 +1,7 @@
 # Task Progress — Athena
 
 ## Current State
-Progress: 10/37 · Last: #10 URL deduplication (2026-03-22) · Next: #11 Semantic deduplication (FR-007)
+Progress: 11/37 · Last: #11 Semantic deduplication (2026-03-22) · Next: #13 GitHubTrendingAdapter
 
 ---
 
@@ -90,4 +90,12 @@ Progress: 10/37 · Last: #10 URL deduplication (2026-03-22) · Next: #11 Semanti
 - **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (100% line, 100% branch), Gate 2 PASS (100% mutation, 29/29), Gate 3 PASS (215/215)
 - **ST**: 5 test cases (3 FUNC + 2 BNDRY), all PASS
 - **Review**: PASS — all S1-S5, D1-D5, P1-P3, T1-T3 compliant; documented deviation (standalone service vs PipelineService method)
+- **Status**: PASSING
+
+### Session 6b — Feature #11 (2026-03-22)
+- **Feature**: #11 Semantic deduplication (FR-007)
+- **TDD**: 11 tests (10 unit + 1 integration), all pass
+- **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (100% line, 100% branch), Gate 2 PASS (100% mutation, 25/25), Gate 3 PASS (226/226)
+- **ST**: 5 test cases (3 FUNC + 2 BNDRY), all PASS
+- **Review**: PASS — all S1-S5, D1-D5, P1-P3 compliant; documented deviation (standalone service)
 - **Status**: PASSING

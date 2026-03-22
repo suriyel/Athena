@@ -226,7 +226,9 @@
       "title": "Semantic deduplication (FR-007)",
       "description": "After embedding generation, check cosine similarity against existing embeddings. If similarity > configurable threshold (default 0.85), discard as duplicate. Threshold read from config.",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
+      "st_case_path": "docs/test-cases/feature-11-semantic-deduplication.md",
+      "st_case_count": 5,
       "verification_steps": [
         "Given content A is stored with embedding, and new content B has cosine similarity 0.92 to A (above threshold 0.85), when B is processed, then B is discarded and 'semantic duplicate detected' is logged",
         "Given content A is stored, and new content C has cosine similarity 0.70 to A (below threshold 0.85), when C is processed, then C is stored as a new entry",
