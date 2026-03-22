@@ -211,7 +211,9 @@
       "title": "URL deduplication (FR-006)",
       "description": "Before storing a new item, check if its URL already exists in the contents table. If duplicate, skip storage and log. Uses ContentRepository.findByUrl().",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
+      "st_case_path": "docs/test-cases/feature-10-url-deduplication.md",
+      "st_case_count": 5,
       "verification_steps": [
         "Given URL 'https://example.com/article-1' already exists in contents, when a new item with the same URL is processed, then the item is NOT stored and a log message 'duplicate URL skipped' is emitted",
         "Given URL 'https://example.com/article-2' does NOT exist in contents, when the item is processed, then it is stored successfully"

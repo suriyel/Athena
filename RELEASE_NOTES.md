@@ -13,6 +13,7 @@
 - Feature #7: EmbeddingService (DashScope API — generateEmbedding, generateBatchEmbeddings, isAvailable with 429 retry, exponential backoff, batch chunking)
 - Feature #8: SourceAdapter interface + Registry (SourceAdapter interface with RawItem contract, SourceAdapterRegistry with config-driven getEnabledAdapters, SourceConfigRepository for source_configs table)
 - Feature #9: Data normalization (normalizeItem pure function — github/news/model_vendor source types, source-specific field extraction, graceful missing-field defaults with warnings)
+- Feature #10: URL deduplication (UrlDeduplicationService — checkDuplicate + processItem, skips duplicate URLs with logging, delegates to ContentRepository.findByUrl)
 
 ### Changed
 - (none yet)
