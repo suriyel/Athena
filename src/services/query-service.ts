@@ -32,6 +32,20 @@ export interface TrendingResult {
   total: number;
 }
 
+export interface NewsItem {
+  title: string;
+  url: string;
+  source: string;
+  summary: string | null;
+  date: Date;
+  tags: string[];
+}
+
+export interface NewsResult {
+  items: NewsItem[];
+  total: number;
+}
+
 export function extractNameFromUrl(repoUrl: string): string {
   const parts = repoUrl.split('/');
   if (parts.length >= 5) {
@@ -107,5 +121,21 @@ export class QueryService {
     }
 
     return { results, total: results.length };
+  }
+
+  async getNews(type: string | undefined, source: string | undefined, limit: number, offset: number): Promise<NewsResult> {
+    const rows = await this.contentRepo.findNews(type, source, limit, offset);
+    const total = await this.contentRepo.countNews(type, source);
+
+    const items: NewsItem[] = rows.map((row) => ({
+      title: row.title,
+      url: row.url,
+      source: row.source,
+      summary: row.summary,
+      date: row.date,
+      tags: row.tags ?? [],
+    }));
+
+    return { items, total };
   }
 }

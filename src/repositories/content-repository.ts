@@ -174,6 +174,30 @@ export class ContentRepository {
     return rows as unknown as ContentItem[];
   }
 
+  async countNews(
+    type: string | undefined,
+    source: string | undefined
+  ): Promise<number> {
+    const conditions = [];
+
+    if (type === 'model_updates') {
+      conditions.push(inArray(contents.source, MODEL_VENDOR_SOURCES));
+    }
+
+    if (source !== undefined) {
+      conditions.push(eq(contents.source, source));
+    }
+
+    const query = this.db.select({ count: sql<number>`count(*)` }).from(contents);
+
+    const result =
+      conditions.length > 0
+        ? await query.where(and(...conditions))
+        : await query;
+
+    return Number(result[0]?.count ?? 0);
+  }
+
   async countByQuery(embedding: number[]): Promise<number> {
     const result = await this.db
       .select({ count: sql<number>`count(*)` })
