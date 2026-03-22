@@ -195,7 +195,9 @@
       "title": "Data normalization (FR-008)",
       "description": "Normalize RawItem from any source adapter into NormalizedItem with unified schema: base fields (title, url, source, content, date) + metadata (category, tags, author, language, summary) + source_specific (JSONB).",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
+      "st_case_path": "docs/test-cases/feature-9-data-normalization.md",
+      "st_case_count": 6,
       "verification_steps": [
         "Given a GitHub RawItem with {title, url, content, metadata: {stars: 100, forks: 20, topics: ['ai']}}, when normalized, then the NormalizedItem has source='github', source_specific={stars:100, forks:20, open_issues:null, topics:['ai']}, and all base+metadata fields populated",
         "Given a news RawItem with no author field, when normalized, then author is set to null and a warning is logged",

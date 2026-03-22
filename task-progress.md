@@ -1,7 +1,7 @@
 # Task Progress — Athena
 
 ## Current State
-Progress: 8/37 · Last: #8 SourceAdapter interface + Registry (2026-03-22) · Next: #9 Data normalization (FR-008)
+Progress: 9/37 · Last: #9 Data normalization (2026-03-22) · Next: #10 URL deduplication (FR-006)
 
 ---
 
@@ -74,4 +74,12 @@ Progress: 8/37 · Last: #8 SourceAdapter interface + Registry (2026-03-22) · Ne
 - **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (96.95% line, 95.41% branch), Gate 2 PASS (100% mutation, 16/16), Gate 3 PASS (185/185)
 - **ST**: 5 test cases (3 FUNC + 2 BNDRY), all PASS
 - **Review**: PASS — all S1-S5, D1-D5, T1-T3 compliant
+- **Status**: PASSING
+
+### Session 5b — Feature #9 (2026-03-22)
+- **Feature**: #9 Data normalization (FR-008)
+- **TDD**: 19 tests (16 unit + 3 boundary + 1 real), all pass
+- **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (96.7% line, 94.11% branch), Gate 2 PASS (96.04% mutation), Gate 3 PASS (204/204)
+- **ST**: 6 test cases (4 FUNC + 2 BNDRY), all PASS
+- **Review**: PASS — all S1-S5, D1-D5 compliant; minor: logger warn missing source context
 - **Status**: PASSING
