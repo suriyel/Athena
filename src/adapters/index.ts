@@ -4,6 +4,7 @@ export { HackerNewsAdapter } from './hackernews-adapter.js';
 export { TechCrunchAdapter } from './techcrunch-adapter.js';
 export { TheVergeAdapter } from './theverge-adapter.js';
 export { ArsAdapter } from './ars-adapter.js';
+export { AieraAdapter } from './aiera-adapter.js';
 export type {
   SourceAdapter,
   RawItem,

@@ -1,0 +1,106 @@
+import * as cheerio from 'cheerio';
+import type { SourceAdapter, SourceConfig, RawItem, SourceType } from './types.js';
+
+const DEFAULT_URL = 'https://aiera.com.cn/';
+
+type FetchFn = (url: string, options?: Record<string, unknown>) => Promise<{ ok: boolean; status: number; statusText?: string; text(): Promise<string> }>;
+
+export interface CSSSelectors {
+  article?: string;
+  title: string;
+  link?: string;
+  content?: string;
+  author?: string;
+  date?: string;
+}
+
+export class AieraAdapter implements SourceAdapter {
+  readonly name = 'aiera';
+  readonly type: SourceType = 'news';
+  private fetchFn: FetchFn;
+
+  constructor(fetchFn?: FetchFn) {
+    this.fetchFn = fetchFn ?? (globalThis.fetch as unknown as FetchFn);
+  }
+
+  async fetch(config: SourceConfig): Promise<RawItem[]> {
+    const cfg = config.config as Record<string, unknown> | null;
+    const selectors = cfg?.selectors as CSSSelectors | undefined;
+
+    if (!selectors || !selectors.title) {
+      throw new Error('Aiera fetch failed: no selectors configured');
+    }
+
+    const url = (cfg?.url as string) || DEFAULT_URL;
+
+    const configHeaders = (cfg?.headers as Record<string, string>) ?? {};
+    const response = await this.fetchFn(url, {
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; Athena/1.0)', ...configHeaders },
+    });
+
+    if (!response.ok) {
+      throw new Error(`Aiera fetch failed: HTTP ${response.status} ${response.statusText ?? ''}`);
+    }
+
+    const html = await response.text();
+    return this.parseWithSelectors(html, selectors, url);
+  }
+
+  private parseWithSelectors(html: string, selectors: CSSSelectors, baseUrl: string): RawItem[] {
+    const $ = cheerio.load(html);
+    const articleSelector = selectors.article || 'article';
+    const containers = $(articleSelector);
+    const results: RawItem[] = [];
+
+    let baseOrigin: string;
+    try {
+      baseOrigin = new URL(baseUrl).origin;
+    } catch {
+      baseOrigin = '';
+    }
+
+    containers.each((_, el) => {
+      const container = $(el);
+
+      const titleEl = container.find(selectors.title).first();
+      const title = titleEl.text().trim();
+      if (!title) return;
+
+      const linkEl = selectors.link
+        ? container.find(selectors.link).first()
+        : (titleEl.find('a').first().length ? titleEl.find('a').first() : container.find('a').first());
+      const href = linkEl.attr('href');
+      if (!href) return;
+
+      let url: string;
+      if (href.startsWith('http')) {
+        url = href;
+      } else {
+        url = baseOrigin + href;
+      }
+
+      const content = selectors.content
+        ? container.find(selectors.content).first().text().trim()
+        : '';
+
+      const authorText = selectors.author
+        ? container.find(selectors.author).first().text().trim()
+        : '';
+      const author = authorText || null;
+
+      const dateText = selectors.date
+        ? container.find(selectors.date).first().text().trim()
+        : '';
+      const date = dateText || null;
+
+      results.push({
+        title,
+        url,
+        content,
+        metadata: { author, date },
+      });
+    });
+
+    return results;
+  }
+}
