@@ -25,6 +25,7 @@ Runnable examples demonstrating completed features. Each example corresponds to 
 | 18 | get_trending MCP tool | `18-get-trending-tool.ts` | `npx tsx examples/18-get-trending-tool.ts` |
 | 19 | get_news MCP tool (FR-003, FR-004) | `19-get-news-tool.ts` | `npx tsx examples/19-get-news-tool.ts` |
 | 20 | HackerNewsAdapter | `20-hackernews-adapter.ts` | `npx tsx examples/20-hackernews-adapter.ts` |
+| 21 | TechCrunchAdapter | `21-techcrunch-adapter.ts` | `npx tsx examples/21-techcrunch-adapter.ts` |
 
 ---
 
