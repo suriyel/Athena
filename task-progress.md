@@ -1,7 +1,7 @@
 # Task Progress — Athena
 
 ## Current State
-Progress: 26/37 · Last: #26 QbitaiAdapter (2026-03-22) · Next: #27 OpenAIBlogAdapter
+Progress: 27/37 · Last: #27 OpenAIBlogAdapter (2026-03-22) · Next: #28 AnthropicBlogAdapter
 
 ---
 
@@ -226,4 +226,14 @@ Progress: 26/37 · Last: #26 QbitaiAdapter (2026-03-22) · Next: #27 OpenAIBlogA
 - **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (100% line, 94.73% branch), Gate 2 PASS (88.41% mutation), Gate 3 PASS (19/19)
 - **ST**: 7 test cases (3 FUNC + 3 BNDRY + 1 SEC), all PASS
 - **Review**: PASS — S1-S5, D1-D5, R1-R3 all YES
+- **Status**: PASSING
+
+### Session 20 — Feature #27 (2026-03-22)
+- **Feature**: #27 OpenAIBlogAdapter
+- **Service dependencies**: No (injectable fetch, CSS selectors from config)
+- **TDD**: 26 tests (25 unit + 1 integration), all pass
+- **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (100% line, 95.74% branch), Gate 2 PASS (84.46% mutation), Gate 3 PASS (26/26)
+- **Feature Design**: PASS (24 test scenarios, 6 TDD tasks)
+- **ST**: 7 test cases (3 FUNC + 3 BNDRY + 1 SEC), all PASS
+- **Review**: FAIL→PASS — Fixed DALL-E version extraction (hardcoded→extracted), imported CSSSelectors from qbitai-adapter. Re-verified all 26 tests pass.
 - **Status**: PASSING

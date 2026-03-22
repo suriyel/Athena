@@ -30,6 +30,7 @@
 - Feature #24: AieraAdapter (scrapes aiera.com.cn Chinese AI news using cheerio with CSS selectors from config, follows GenericBlogAdapter pattern)
 - Feature #25: AlmostHumanAdapter (scrapes almosthuman.cn Chinese AI news using cheerio with CSS selectors from config, follows GenericBlogAdapter pattern)
 - Feature #26: QbitaiAdapter (scrapes qbitai.com 量子位 Chinese AI news using cheerio with CSS selectors from config, follows GenericBlogAdapter pattern)
+- Feature #27: OpenAIBlogAdapter (scrapes OpenAI blog for model release announcements using cheerio, type model_vendor for FR-004, enriches metadata with model_name detection and release_type classification)
 
 ### Changed
 - (none yet)
