@@ -1,7 +1,7 @@
 # Task Progress — Athena
 
 ## Current State
-Progress: 12/37 · Last: #13 GitHubTrendingAdapter (2026-03-22) · Next: #14 GitHubApiAdapter
+Progress: 13/37 · Last: #12 PipelineService (2026-03-22) · Next: #14 GitHubApiAdapter
 
 ---
 
@@ -106,4 +106,12 @@ Progress: 12/37 · Last: #13 GitHubTrendingAdapter (2026-03-22) · Next: #14 Git
 - **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (100% line, 84.21% branch), Gate 2 PASS (87.93% mutation), Gate 3 PASS (242/242)
 - **ST**: 5 test cases (3 FUNC + 2 BNDRY), all PASS
 - **Review**: PASS — all S1-S5, D1-D5 compliant; cheerio+undici as per design
+- **Status**: PASSING
+
+### Session 8 — Feature #12 (2026-03-22)
+- **Feature**: #12 PipelineService (FR-005)
+- **TDD**: 35 tests (34 unit + 1 integration), all pass
+- **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (97.94% line, 94.27% branch), Gate 2 PASS (85.48% mutation), Gate 3 PASS (277/277)
+- **ST**: 5 test cases (3 FUNC + 2 BNDRY), all PASS
+- **Review**: PASS — fixed pipeline_run 'failed' status per state diagram; added examples
 - **Status**: PASSING

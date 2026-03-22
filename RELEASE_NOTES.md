@@ -15,6 +15,7 @@
 - Feature #9: Data normalization (normalizeItem pure function — github/news/model_vendor source types, source-specific field extraction, graceful missing-field defaults with warnings)
 - Feature #10: URL deduplication (UrlDeduplicationService — checkDuplicate + processItem, skips duplicate URLs with logging, delegates to ContentRepository.findByUrl)
 - Feature #11: Semantic deduplication (SemanticDeduplicationService — checkSemantic with configurable cosine similarity threshold, delegates to ContentRepository.semanticSearch)
+- Feature #12: PipelineService (daily data collection pipeline — RetryPolicy with 3x exponential backoff factor 4, CronScheduler with node-cron, PipelineService orchestrating adapters → normalize → URL dedup → embed → semantic dedup → store, pipeline_runs tracking)
 - Feature #13: GitHubTrendingAdapter (scrapes github.com/trending with cheerio, extracts owner/repo, description, stars, language, todayStars as RawItem[])
 
 ### Changed

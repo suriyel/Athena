@@ -242,7 +242,9 @@
       "title": "PipelineService (FR-005)",
       "description": "Orchestrates daily data collection. Uses node-cron to trigger at configured time. Iterates enabled adapters, applies retry policy (3x exponential backoff), runs normalization → URL dedup → embedding → semantic dedup → store pipeline. Logs summary to pipeline_runs.",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
+      "st_case_path": "docs/test-cases/feature-12-pipeline-service.md",
+      "st_case_count": 5,
       "verification_steps": [
         "Given 2 enabled source adapters (adapter-A returns 3 items, adapter-B fails), when runDaily() executes, then adapter-A items go through the full pipeline, adapter-B is retried 3 times with exponential backoff (1s, 4s, 16s), and a summary log shows sources_success=1, sources_failed=1",
         "Given adapter-A returns item with duplicate URL, when pipeline processes it, then the item is skipped and items_skipped increments",
