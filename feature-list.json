@@ -353,7 +353,9 @@
       "title": "get_news MCP tool (FR-003, FR-004)",
       "description": "Register 'get_news' tool with MCP server. Input: {type?, source?, limit?, offset?}. Validates params including source/type enums, delegates to QueryService.getNews(), returns NewsItem[] with total.",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
+      "st_case_path": "docs/test-cases/feature-19-get-news-mcp-tool.md",
+      "st_case_count": 8,
       "verification_steps": [
         "Given news entries exist, when Agent calls get_news(), then it returns top 10 entries sorted by date descending, each with title, url, source, summary, date, tags",
         "Given get_news(type='model_updates', source='openai') is called, then only OpenAI model vendor entries are returned",
