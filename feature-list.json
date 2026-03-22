@@ -321,7 +321,9 @@
       "title": "QueryService + semantic search (FR-001, FR-010)",
       "description": "QueryService.searchContext(query, limit, offset): generates query embedding via EmbeddingService, performs cosine similarity search via ContentRepository, returns ranked results with total count.",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
+      "st_case_path": "docs/test-cases/feature-17-query-service-semantic-search.md",
+      "st_case_count": 5,
       "verification_steps": [
         "Given 10 stored contents with embeddings, when searchContext('AI tools', 5, 0) is called, then it returns exactly 5 results sorted by cosine similarity descending, each with title, url, source, summary, date, category, tags, and similarity score",
         "Given no matching content, when searchContext('xyznonexistent12345', 10, 0) is called, then it returns {results: [], total: 0}",

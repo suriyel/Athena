@@ -1,7 +1,7 @@
 # Task Progress — Athena
 
 ## Current State
-Progress: 16/37 · Last: #16 Parameter validation (2026-03-22) · Next: #17 QueryService + semantic search
+Progress: 17/37 · Last: #17 QueryService + semantic search (2026-03-22) · Next: #18 get_trending MCP tool
 
 ---
 
@@ -138,4 +138,12 @@ Progress: 16/37 · Last: #16 Parameter validation (2026-03-22) · Next: #17 Quer
 - **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (100% line, 100% branch), Gate 2 PASS (97.67% mutation), Gate 3 PASS (336/338 — 2 pre-existing DB failures)
 - **ST**: 5 test cases (2 FUNC + 3 BNDRY), all PASS
 - **Review**: PASS — all checklists compliant
+- **Status**: PASSING
+
+### Session 10 — Feature #17 (2026-03-22)
+- **Feature**: #17 QueryService + semantic search (FR-001, FR-010)
+- **TDD**: 11 tests (10 unit + 1 integration), all pass
+- **Quality**: Gate 0 PASS (1 real test, pure-function exemption), Gate 1 PASS (100% line, 100% branch), Gate 2 PASS (100% mutation, 5/5 killed), Gate 3 PASS (348/349 — 1 pre-existing failure)
+- **ST**: 5 test cases (3 FUNC + 2 BNDRY), all PASS
+- **Review**: PASS — all S1-S5, D1-D5, P1-P6 compliant
 - **Status**: PASSING
