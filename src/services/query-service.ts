@@ -1,4 +1,5 @@
 import type { ContentRepository, ContentItemWithSimilarity } from '../repositories/content-repository.js';
+import type { TrendingRepository, TrendingItem } from '../repositories/trending-repository.js';
 import type { EmbeddingService } from './embedding-service.js';
 
 export interface SearchResultItem {
@@ -17,13 +18,37 @@ export interface SearchResult {
   total: number;
 }
 
+export interface TrendingResultItem {
+  name: string;
+  description: string | null;
+  url: string;
+  stars: number;
+  weeklyGrowth: number;
+  topics: string[];
+}
+
+export interface TrendingResult {
+  results: TrendingResultItem[];
+  total: number;
+}
+
+export function extractNameFromUrl(repoUrl: string): string {
+  const parts = repoUrl.split('/');
+  if (parts.length >= 5) {
+    return parts[3] + '/' + parts[4];
+  }
+  return repoUrl;
+}
+
 export class QueryService {
   private contentRepo: ContentRepository;
   private embeddingService: EmbeddingService;
+  private trendingRepo?: TrendingRepository;
 
-  constructor(contentRepo: ContentRepository, embeddingService: EmbeddingService) {
+  constructor(contentRepo: ContentRepository, embeddingService: EmbeddingService, trendingRepo?: TrendingRepository) {
     this.contentRepo = contentRepo;
     this.embeddingService = embeddingService;
+    this.trendingRepo = trendingRepo;
   }
 
   async searchContext(query: string, limit: number, offset: number): Promise<SearchResult> {
@@ -44,5 +69,43 @@ export class QueryService {
     }));
 
     return { results, total };
+  }
+
+  async getTrending(limit: number, offset: number): Promise<TrendingResult> {
+    if (!this.trendingRepo) {
+      return { results: [], total: 0 };
+    }
+
+    const trendingItems = await this.trendingRepo.findTrending(limit, offset);
+
+    if (trendingItems.length === 0) {
+      return { results: [], total: 0 };
+    }
+
+    const results: TrendingResultItem[] = [];
+    for (const item of trendingItems) {
+      const content = await this.contentRepo.findByUrl(item.repoUrl);
+      if (content) {
+        results.push({
+          name: content.title,
+          description: content.summary ?? content.content.substring(0, 200),
+          url: item.repoUrl,
+          stars: item.latestStars,
+          weeklyGrowth: item.weeklyGrowth,
+          topics: content.tags ?? [],
+        });
+      } else {
+        results.push({
+          name: extractNameFromUrl(item.repoUrl),
+          description: null,
+          url: item.repoUrl,
+          stars: item.latestStars,
+          weeklyGrowth: item.weeklyGrowth,
+          topics: [],
+        });
+      }
+    }
+
+    return { results, total: results.length };
   }
 }
