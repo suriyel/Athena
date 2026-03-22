@@ -1,7 +1,7 @@
 # Task Progress — Athena
 
 ## Current State
-Progress: 23/37 · Last: #23 ArsAdapter (2026-03-22) · Next: #24 AieraAdapter
+Progress: 24/37 · Last: #24 AieraAdapter (2026-03-22) · Next: #25 AlmostHumanAdapter
 
 ---
 
@@ -194,6 +194,15 @@ Progress: 23/37 · Last: #23 ArsAdapter (2026-03-22) · Next: #24 AieraAdapter
 
 ### Session 16 — Feature #23 (2026-03-22)
 - **Feature**: #23 ArsAdapter
+- **Service dependencies**: No (injectable fetch, CSS selectors from config)
+- **TDD**: 19 tests (18 unit + 1 integration), all pass
+- **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (100% line, 94.73% branch), Gate 2 PASS (88.41% mutation), Gate 3 PASS (19/19)
+- **ST**: 7 test cases (3 FUNC + 3 BNDRY + 1 SEC), all PASS
+- **Review**: PASS — S1-S5, D1-D5, R1-R3 all YES
+- **Status**: PASSING
+
+### Session 17 — Feature #24 (2026-03-22)
+- **Feature**: #24 AieraAdapter
 - **Service dependencies**: No (injectable fetch, CSS selectors from config)
 - **TDD**: 19 tests (18 unit + 1 integration), all pass
 - **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (100% line, 94.73% branch), Gate 2 PASS (88.41% mutation), Gate 3 PASS (19/19)
