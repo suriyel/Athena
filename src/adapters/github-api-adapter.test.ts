@@ -317,11 +317,28 @@ describe('GitHubApiAdapter real API', () => {
     const items = await adapter.fetch(config);
 
     expect(items).toHaveLength(1);
-    expect(items[0].title).toBe('octocat/Hello-World');
-    expect(items[0].url).toBe('https://github.com/octocat/Hello-World');
-    expect(typeof items[0].metadata.stars).toBe('number');
-    expect(typeof items[0].metadata.forks).toBe('number');
-    expect(typeof items[0].metadata.open_issues).toBe('number');
-    expect(Array.isArray(items[0].metadata.topics)).toBe(true);
+    const item = items[0];
+
+    // Verify structural correctness — title/url match expected format
+    expect(item.title).toBe('octocat/Hello-World');
+    expect(item.url).toBe('https://github.com/octocat/Hello-World');
+
+    // Verify content is the repo description (a real string, not empty for this well-known repo)
+    expect(typeof item.content).toBe('string');
+    expect(item.content.length).toBeGreaterThan(0);
+
+    // Verify metadata fields are present and of correct type with meaningful values
+    // octocat/Hello-World is a well-known repo with stable stars > 1000
+    expect(item.metadata.stars).toBeGreaterThan(1000);
+    expect(typeof item.metadata.forks).toBe('number');
+    expect(item.metadata.forks).toBeGreaterThanOrEqual(0);
+    expect(typeof item.metadata.open_issues).toBe('number');
+    expect(item.metadata.open_issues).toBeGreaterThanOrEqual(0);
+    expect(Array.isArray(item.metadata.topics)).toBe(true);
+
+    // Verify enrichment metadata fields
+    expect(item.metadata.category).toBe('github');
+    expect(typeof item.metadata.date).toBe('string');
+    expect(typeof item.metadata.summary).toBe('string');
   });
 });

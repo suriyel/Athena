@@ -685,8 +685,137 @@ describe('PipelineService integration', () => {
     const runs = await db.select().from(pipelineRuns).where(eq(pipelineRuns.status, 'completed'));
     expect(runs.length).toBeGreaterThanOrEqual(1);
 
-    // Clean up: delete inserted record
+    // Verify the record has the correct fields
     const latestRun = runs[runs.length - 1];
+    expect(latestRun.status).toBe('completed');
+    expect(latestRun.sourcesSuccess).toBe(0);
+    expect(latestRun.sourcesFailed).toBe(0);
+    expect(latestRun.itemsAdded).toBe(0);
+    expect(latestRun.itemsSkipped).toBe(0);
+    expect(latestRun.startedAt).toBeInstanceOf(Date);
+    expect(latestRun.completedAt).toBeInstanceOf(Date);
+
+    // Clean up: delete inserted record
     await db.delete(pipelineRuns).where(eq(pipelineRuns.id, latestRun.id));
+  });
+
+  // [integration] feature#12 — end-to-end pipeline with real DB services
+  it('should run full pipeline flow with real DB repositories', async () => {
+    if (!process.env.DATABASE_URL) {
+      console.log('Skipping integration test: DATABASE_URL not set');
+      return;
+    }
+
+    const { getDb } = await import('../db/connection.js');
+    const { pipelineRuns, contents } = await import('../db/schema.js');
+    const { eq } = await import('drizzle-orm');
+    const { ContentRepository } = await import('../repositories/content-repository.js');
+    const { UrlDeduplicationService } = await import('./url-dedup-service.js');
+    const { SemanticDeduplicationService } = await import('./semantic-dedup-service.js');
+
+    const db = getDb();
+    const logger = createLogger({ level: 'silent' });
+
+    // Real repositories backed by real PostgreSQL
+    const realContentRepo = new ContentRepository(db);
+    const realUrlDedup = new UrlDeduplicationService(realContentRepo, logger);
+    const realSemanticDedup = new SemanticDeduplicationService(realContentRepo, 0.85, logger);
+
+    // Mock only external services (HTTP adapter + embedding API)
+    const testUrl = `https://test-pipeline-integration-${Date.now()}.example.com`;
+    const fakeAdapter = {
+      name: 'test-adapter',
+      type: 'github' as const,
+      fetch: vi.fn().mockResolvedValue([
+        {
+          title: 'Integration Test Repo',
+          url: testUrl,
+          content: 'End-to-end pipeline integration test content',
+          metadata: {
+            stars: 999,
+            forks: 10,
+            open_issues: 0,
+            topics: ['test'],
+            category: 'github',
+            date: '2026-03-22T00:00:00Z',
+            language: 'TypeScript',
+            summary: 'Integration test summary',
+            author: 'test-author',
+            tags: ['integration'],
+          },
+        },
+      ]),
+    };
+
+    const fakeRegistry = {
+      getEnabledAdapters: vi.fn().mockResolvedValue([
+        { adapter: fakeAdapter, config: { id: 1, name: 'test', type: 'github', enabled: true, config: {}, createdAt: new Date() } },
+      ]),
+      register: vi.fn(),
+    } as any;
+
+    // Mock embedding service (external DashScope API)
+    const fakeEmbedding = {
+      // Use a unique random-like embedding to avoid semantic dedup matching existing data
+      generateEmbedding: vi.fn().mockResolvedValue(
+        Array.from({ length: 1536 }, (_, i) => Math.sin(i * 0.1 + Date.now() % 1000) * 0.5)
+      ),
+      generateBatchEmbeddings: vi.fn(),
+      isAvailable: vi.fn(),
+    } as any;
+
+    const realService = new PipelineService({
+      adapterRegistry: fakeRegistry,
+      contentRepo: realContentRepo,
+      embeddingService: fakeEmbedding,
+      urlDedup: realUrlDedup,
+      semanticDedup: realSemanticDedup,
+      db,
+      logger,
+      retryMaxRetries: 0,
+      retryBaseDelay: 1,
+    });
+
+    const summary = await realService.runDaily();
+
+    // Verify pipeline summary
+    expect(summary.sourcesSuccess).toBe(1);
+    expect(summary.sourcesFailed).toBe(0);
+    expect(summary.itemsAdded).toBe(1);
+    expect(summary.itemsSkipped).toBe(0);
+
+    // Verify item was actually persisted to real contents table
+    const stored = await realContentRepo.findByUrl(testUrl);
+    expect(stored).not.toBeNull();
+    expect(stored!.title).toBe('Integration Test Repo');
+    expect(stored!.source).toBe('github');
+    expect(stored!.embeddingStatus).toBe('completed');
+    expect(stored!.embedding).not.toBeNull();
+    expect(stored!.embedding!.length).toBe(1536);
+
+    // Verify pipeline_runs record
+    const pipeRuns = await db.select().from(pipelineRuns).where(eq(pipelineRuns.status, 'completed'));
+    const lastRun = pipeRuns[pipeRuns.length - 1];
+    expect(lastRun.sourcesSuccess).toBe(1);
+    expect(lastRun.itemsAdded).toBe(1);
+
+    // Run again — URL dedup should kick in
+    const summary2 = await realService.runDaily();
+    expect(summary2.itemsSkipped).toBe(1);
+    expect(summary2.itemsAdded).toBe(0);
+
+    // Clean up
+    if (stored) {
+      await db.delete(contents).where(eq(contents.id, stored.id));
+    }
+    // Delete pipeline_runs created by this test
+    for (const run of pipeRuns.filter(r => r.sourcesSuccess === 1)) {
+      await db.delete(pipelineRuns).where(eq(pipelineRuns.id, run.id));
+    }
+    // Delete the second run's pipeline_runs too
+    const allRuns = await db.select().from(pipelineRuns);
+    for (const run of allRuns.filter(r => r.itemsSkipped === 1)) {
+      await db.delete(pipelineRuns).where(eq(pipelineRuns.id, run.id));
+    }
   });
 });
