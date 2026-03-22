@@ -300,17 +300,19 @@ describe('TechCrunchAdapter', () => {
 // [integration] feature#21 — fetches real TechCrunch page
 describe('TechCrunchAdapter real integration', () => {
   it('[integration] should fetch and parse real TechCrunch AI page', async () => {
-    const adapter = new TechCrunchAdapter();
+    const { fetch: realFetch, EnvHttpProxyAgent } = await import('undici');
+    const dispatcher = new EnvHttpProxyAgent();
+    const proxyFetch = (url: string, opts?: any) => realFetch(url, { ...opts, dispatcher });
+    const adapter = new TechCrunchAdapter(proxyFetch as any);
 
     const config: SourceConfig = {
       id: 1, name: 'techcrunch', type: 'news', enabled: true,
       config: {
         url: 'https://techcrunch.com/category/artificial-intelligence/',
         selectors: {
-          article: 'article',
-          title: 'h2',
-          content: '.post-block__content',
-          author: '.river-byline__authors a',
+          article: 'li.wp-block-post',
+          title: 'h3',
+          author: 'a[href*="/author/"]',
           date: 'time',
         },
       },
@@ -318,11 +320,12 @@ describe('TechCrunchAdapter real integration', () => {
     };
     const items = await adapter.fetch(config);
 
-    expect(items.length).toBeGreaterThanOrEqual(0);
-    if (items.length > 0) {
-      expect(items[0].title).toBeTruthy();
-      expect(items[0].url).toMatch(/^https?:\/\//);
-      expect(typeof items[0].content).toBe('string');
-    }
-  });
+    // TechCrunch AI page should have articles
+    expect(items.length).toBeGreaterThan(0);
+    const first = items[0];
+    expect(first.title).toBeTruthy();
+    expect(first.url).toMatch(/^https:\/\/techcrunch\.com\//);
+    expect(first.metadata.author).toBeTruthy();
+    expect(first.metadata.date).toBeTruthy();
+  }, 15000);
 });

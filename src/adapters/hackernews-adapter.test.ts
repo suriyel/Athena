@@ -376,7 +376,10 @@ describe('HackerNewsAdapter', () => {
 // [integration] feature#20 — fetches real HN page
 describe('HackerNewsAdapter real integration', () => {
   it('[integration] should fetch and parse real news.ycombinator.com page', async () => {
-    const adapter = new HackerNewsAdapter();
+    const { fetch: realFetch, EnvHttpProxyAgent } = await import('undici');
+    const dispatcher = new EnvHttpProxyAgent();
+    const proxyFetch = (url: string, opts?: any) => realFetch(url, { ...opts, dispatcher });
+    const adapter = new HackerNewsAdapter(proxyFetch as any);
 
     const config = makeConfig({ url: 'https://news.ycombinator.com/' });
     const items = await adapter.fetch(config);
@@ -392,5 +395,5 @@ describe('HackerNewsAdapter real integration', () => {
     expect(typeof first.content).toBe('string');
     expect(typeof first.metadata.score).toBe('number');
     expect(typeof first.metadata.commentCount).toBe('number');
-  });
+  }, 15000);
 });
