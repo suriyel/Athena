@@ -1,7 +1,7 @@
 # Task Progress — Athena
 
 ## Current State
-Progress: 11/37 · Last: #11 Semantic deduplication (2026-03-22) · Next: #13 GitHubTrendingAdapter
+Progress: 12/37 · Last: #13 GitHubTrendingAdapter (2026-03-22) · Next: #14 GitHubApiAdapter
 
 ---
 
@@ -98,4 +98,12 @@ Progress: 11/37 · Last: #11 Semantic deduplication (2026-03-22) · Next: #13 Gi
 - **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (100% line, 100% branch), Gate 2 PASS (100% mutation, 25/25), Gate 3 PASS (226/226)
 - **ST**: 5 test cases (3 FUNC + 2 BNDRY), all PASS
 - **Review**: PASS — all S1-S5, D1-D5, P1-P3 compliant; documented deviation (standalone service)
+- **Status**: PASSING
+
+### Session 7 — Feature #13 (2026-03-22)
+- **Feature**: #13 GitHubTrendingAdapter
+- **TDD**: 16 tests (15 unit + 1 integration), all pass
+- **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (100% line, 84.21% branch), Gate 2 PASS (87.93% mutation), Gate 3 PASS (242/242)
+- **ST**: 5 test cases (3 FUNC + 2 BNDRY), all PASS
+- **Review**: PASS — all S1-S5, D1-D5 compliant; cheerio+undici as per design
 - **Status**: PASSING

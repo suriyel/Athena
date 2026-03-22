@@ -256,7 +256,9 @@
       "title": "GitHubTrendingAdapter",
       "description": "Scrapes github.com/trending HTML page using cheerio to extract trending repositories. Returns RawItem[] with repo name, owner, description, stars, URL, and topics.",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
+      "st_case_path": "docs/test-cases/feature-13-github-trending-adapter.md",
+      "st_case_count": 5,
       "verification_steps": [
         "Given a valid GitHub Trending HTML page, when GitHubTrendingAdapter.fetch(config) is called, then it returns RawItem[] where each item has title (owner/repo format), url (https://github.com/owner/repo), content (description), and metadata including stars count",
         "Given the GitHub Trending page is unreachable, when fetch() is called, then it throws an error that PipelineService handles via retry policy"
