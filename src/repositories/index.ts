@@ -7,3 +7,6 @@ export type {
 
 export { TrendingRepository } from './trending-repository.js';
 export type { TrendingItem } from './trending-repository.js';
+
+export { SourceConfigRepository } from './source-config-repository.js';
+export type { SourceConfigRow } from './source-config-repository.js';
