@@ -11,6 +11,7 @@ Runnable examples demonstrating completed features. Each example corresponds to 
 | 4 | Logger module | `04-logger-module.ts` | `npx tsx examples/04-logger-module.ts` |
 | 5 | ContentRepository (CRUD + vector search) | `05-content-repository.ts` | `npx tsx examples/05-content-repository.ts` |
 | 6 | TrendingRepository (star time-series) | `06-trending-repository.ts` | `npx tsx examples/06-trending-repository.ts` |
+| 7 | EmbeddingService (DashScope API) | `07-embedding-service.ts` | `npx tsx examples/07-embedding-service.ts` |
 
 ---
 
