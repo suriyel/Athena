@@ -400,7 +400,9 @@
       "title": "TheVergeAdapter",
       "description": "Scrapes The Verge AI/tech section using cheerio.",
       "priority": "medium",
-      "status": "failing",
+      "status": "passing",
+      "st_case_path": "docs/test-cases/feature-22-theverge-adapter.md",
+      "st_case_count": 7,
       "verification_steps": [
         "Given a valid The Verge HTML page, when TheVergeAdapter.fetch(config) is called, then it returns RawItem[] with title, url, content, and metadata"
       ],
