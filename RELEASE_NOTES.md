@@ -26,6 +26,7 @@
 - Feature #20: HackerNewsAdapter (scrapes news.ycombinator.com front page using cheerio, extracts stories with title, URL, site domain, score, commentCount as RawItem[], injectable fetch for testability)
 - Feature #21: TechCrunchAdapter (CSS-selector-driven adapter following GenericBlogAdapter pattern, configurable article/title/content/author/date selectors, config header merging, relative URL resolution)
 - Feature #22: TheVergeAdapter (scrapes The Verge AI/tech section using cheerio with CSS selectors from config, follows GenericBlogAdapter pattern, injectable fetch, relative URL resolution)
+- Feature #23: ArsAdapter (scrapes Ars Technica AI section using cheerio with CSS selectors from config, follows GenericBlogAdapter pattern, injectable fetch, relative URL resolution)
 
 ### Changed
 - (none yet)

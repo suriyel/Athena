@@ -414,7 +414,9 @@
       "title": "ArsAdapter",
       "description": "Scrapes Ars Technica AI/tech section using cheerio.",
       "priority": "medium",
-      "status": "failing",
+      "status": "passing",
+      "st_case_path": "docs/test-cases/feature-23-ars-adapter.md",
+      "st_case_count": 7,
       "verification_steps": [
         "Given a valid Ars Technica HTML page, when ArsAdapter.fetch(config) is called, then it returns RawItem[] with title, url, content, and metadata"
       ],
