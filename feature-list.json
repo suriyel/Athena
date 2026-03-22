@@ -337,7 +337,9 @@
       "title": "get_trending MCP tool (FR-002)",
       "description": "Register 'get_trending' tool with MCP server. Input: {limit?, offset?}. Validates params, delegates to QueryService.getTrending(), returns TrendingItem[] with total.",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
+      "st_case_path": "docs/test-cases/feature-18-get-trending-mcp-tool.md",
+      "st_case_count": 7,
       "verification_steps": [
         "Given trending data exists, when Agent calls get_trending(), then it returns top 10 repos each with name, description, url, stars, weeklyGrowth, and topics",
         "Given get_trending(limit=-1) is called, then MCP error 'invalid parameter: limit must be a positive integer' is returned",

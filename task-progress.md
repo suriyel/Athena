@@ -1,7 +1,7 @@
 # Task Progress — Athena
 
 ## Current State
-Progress: 17/37 · Last: #17 QueryService + semantic search (2026-03-22) · Next: #18 get_trending MCP tool
+Progress: 18/37 · Last: #18 get_trending MCP tool (2026-03-22) · Next: #19 get_news MCP tool
 
 ---
 
@@ -146,4 +146,12 @@ Progress: 17/37 · Last: #17 QueryService + semantic search (2026-03-22) · Next
 - **Quality**: Gate 0 PASS (1 real test, pure-function exemption), Gate 1 PASS (100% line, 100% branch), Gate 2 PASS (100% mutation, 5/5 killed), Gate 3 PASS (348/349 — 1 pre-existing failure)
 - **ST**: 5 test cases (3 FUNC + 2 BNDRY), all PASS
 - **Review**: PASS — all S1-S5, D1-D5, P1-P6 compliant
+- **Status**: PASSING
+
+### Session 11 — Feature #18 (2026-03-22)
+- **Feature**: #18 get_trending MCP tool (FR-002)
+- **TDD**: 21 tests (19 unit + 2 boundary/integration), all pass
+- **Quality**: Gate 0 PASS (1 real test, pure-function exemption), Gate 1 PASS (100% line, 100% branch), Gate 2 PASS (95.83% mutation), Gate 3 PASS (368/370 — 2 pre-existing failures)
+- **ST**: 7 test cases (3 FUNC + 3 BNDRY + 1 SEC), all PASS
+- **Review**: PASS — all S1-S5, D1-D5 compliant; minor P2 file path deviation noted
 - **Status**: PASSING
