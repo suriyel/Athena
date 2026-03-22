@@ -16,6 +16,7 @@ Runnable examples demonstrating completed features. Each example corresponds to 
 | 9 | Data normalization (FR-008) | `09-data-normalization.ts` | `npx tsx examples/09-data-normalization.ts` |
 | 10 | URL deduplication (FR-006) | `10-url-deduplication.ts` | `npx tsx examples/10-url-deduplication.ts` |
 | 11 | Semantic deduplication (FR-007) | `11-semantic-deduplication.ts` | `npx tsx examples/11-semantic-deduplication.ts` |
+| 12 | PipelineService (FR-005) | `12-pipeline-service.ts` | `npx tsx examples/12-pipeline-service.ts` |
 | 13 | GitHubTrendingAdapter | `13-github-trending-adapter.ts` | `npx tsx examples/13-github-trending-adapter.ts` |
 
 ---
