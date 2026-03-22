@@ -1,7 +1,7 @@
 # Task Progress — Athena
 
 ## Current State
-Progress: 15/37 · Last: #15 MCP Server setup (2026-03-22) · Next: #16 Parameter validation
+Progress: 16/37 · Last: #16 Parameter validation (2026-03-22) · Next: #17 QueryService + semantic search
 
 ---
 
@@ -130,4 +130,12 @@ Progress: 15/37 · Last: #15 MCP Server setup (2026-03-22) · Next: #16 Paramete
 - **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (98.63% line, 91.42% branch), Gate 2 PASS (82.11% mutation), Gate 3 PASS (311/313 — 2 pre-existing DB failures)
 - **ST**: 5 test cases (3 FUNC + 2 BNDRY), all PASS
 - **Review**: PASS — all S1-S5, D1-D5 compliant; minor real test marker fix
+- **Status**: PASSING
+
+### Session 9b — Feature #16 (2026-03-22)
+- **Feature**: #16 Parameter validation
+- **TDD**: 25 tests (all unit, pure function), all pass
+- **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (100% line, 100% branch), Gate 2 PASS (97.67% mutation), Gate 3 PASS (336/338 — 2 pre-existing DB failures)
+- **ST**: 5 test cases (2 FUNC + 3 BNDRY), all PASS
+- **Review**: PASS — all checklists compliant
 - **Status**: PASSING

@@ -19,6 +19,7 @@
 - Feature #13: GitHubTrendingAdapter
 - Feature #14: GitHubApiAdapter (GitHub REST API v3 — fetch repo details with stars, forks, open_issues, topics; optional token auth with unauthenticated fallback) (scrapes github.com/trending with cheerio, extracts owner/repo, description, stars, language, todayStars as RawItem[])
 - Feature #15: MCP Server setup (Express + MCP SDK Streamable HTTP transport — POST/GET/DELETE /mcp routes, session management with per-session StreamableHTTPServerTransport, McpServer instance for tool registration)
+- Feature #16: Parameter validation (ParameterValidator — validatePagination, validateQuery, validateSource, validateType with descriptive error messages matching SRS)
 
 ### Changed
 - (none yet)

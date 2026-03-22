@@ -304,7 +304,9 @@
       "title": "Parameter validation",
       "description": "ParameterValidator class with methods: validatePagination(limit, offset), validateQuery(query), validateSource(source, validSources), validateType(type, validTypes). Returns MCP error responses for invalid params.",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
+      "st_case_path": "docs/test-cases/feature-16-parameter-validation.md",
+      "st_case_count": 5,
       "verification_steps": [
         "Given limit=-1, when validatePagination is called, then it throws with message 'invalid parameter: limit must be a positive integer'",
         "Given offset=-5, when validatePagination is called, then it throws with message 'invalid parameter: offset must be a non-negative integer'",
