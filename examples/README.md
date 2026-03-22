@@ -30,6 +30,7 @@ Runnable examples demonstrating completed features. Each example corresponds to 
 | 23 | ArsAdapter | `23-ars-adapter.ts` | `npx tsx examples/23-ars-adapter.ts` |
 | 24 | AieraAdapter | `24-aiera-adapter.ts` | `npx tsx examples/24-aiera-adapter.ts` |
 | 25 | AlmostHumanAdapter | `25-almosthuman-adapter.ts` | `npx tsx examples/25-almosthuman-adapter.ts` |
+| 26 | QbitaiAdapter | `26-qbitai-adapter.ts` | `npx tsx examples/26-qbitai-adapter.ts` |
 
 ---
 
