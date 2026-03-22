@@ -27,6 +27,7 @@ Runnable examples demonstrating completed features. Each example corresponds to 
 | 20 | HackerNewsAdapter | `20-hackernews-adapter.ts` | `npx tsx examples/20-hackernews-adapter.ts` |
 | 21 | TechCrunchAdapter | `21-techcrunch-adapter.ts` | `npx tsx examples/21-techcrunch-adapter.ts` |
 | 22 | TheVergeAdapter | `22-theverge-adapter.ts` | `npx tsx examples/22-theverge-adapter.ts` |
+| 23 | ArsAdapter | `23-ars-adapter.ts` | `npx tsx examples/23-ars-adapter.ts` |
 
 ---
 
