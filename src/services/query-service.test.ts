@@ -265,40 +265,98 @@ describe('QueryService', () => {
   });
 });
 
-// [integration] feature#17 — uses real EmbeddingService + ContentRepository against mocked deps
-describe('QueryService integration', () => {
-  it('[integration] should perform end-to-end search with real QueryService wiring', async () => {
-    // Integration test: verify that QueryService correctly wires EmbeddingService
-    // and ContentRepository together without mocking internal logic
-    const items = [
-      makeFakeContentItem(1, 0.9),
-      makeFakeContentItem(2, 0.8),
+// [integration] feature#17 — uses real PostgreSQL with pgvector for semantic search
+describe('QueryService real DB integration', () => {
+  it('[integration] should perform searchContext against real PostgreSQL with pgvector', async () => {
+    const dbUrl = process.env.DATABASE_URL;
+    if (!dbUrl) {
+      console.log('[integration] skipped — DATABASE_URL not set');
+      return;
+    }
+
+    const { sql } = await import('drizzle-orm');
+    const { getDb, closeDb, resetDb } = await import('../db/connection.js');
+    const { ContentRepository } = await import('../repositories/content-repository.js');
+
+    resetDb();
+    const db = getDb(dbUrl);
+    const contentRepo = new ContentRepository(db);
+
+    // 1536-dimensional embeddings (pgvector schema requires 1536 dims)
+    // embedding1 and embedding2 are similar (high values at start), embedding3 is different
+    const makeEmbedding = (seed: number[]): number[] => {
+      const emb = new Array(1536).fill(0);
+      for (let i = 0; i < seed.length; i++) emb[i] = seed[i];
+      return emb;
+    };
+    const embedding1 = makeEmbedding([0.9, 0.1]);
+    const embedding2 = makeEmbedding([0.8, 0.2]);
+    const embedding3 = makeEmbedding([0.0, 0.0, 0.9, 0.1]);
+    const queryEmbedding = makeEmbedding([0.85, 0.15]); // close to embedding1 and embedding2
+
+    const testUrls = [
+      'https://test.example.com/real-search-17-a',
+      'https://test.example.com/real-search-17-b',
+      'https://test.example.com/real-search-17-c',
     ];
 
-    // Use real instances but with controlled dependencies
-    const embeddingService = createMockEmbeddingService({
-      generateEmbedding: vi.fn().mockResolvedValue([0.5, 0.6, 0.7]),
-    });
-    const contentRepo = createMockContentRepo({
-      semanticSearch: vi.fn().mockResolvedValue(items),
-      countByQuery: vi.fn().mockResolvedValue(2),
-    });
+    try {
+      // Clean up any leftover test data
+      for (const url of testUrls) {
+        await db.execute(sql`DELETE FROM contents WHERE url = ${url}`);
+      }
 
-    const queryService = new QueryService(contentRepo, embeddingService);
-    const result = await queryService.searchContext('machine learning', 10, 0);
+      // Insert test content with embeddings
+      await contentRepo.insert({
+        title: 'AI Coding Tool Alpha', url: testUrls[0], source: 'github',
+        content: 'Content A', date: new Date('2026-03-01'), category: 'ai',
+        tags: ['typescript'], summary: 'Summary A',
+        embedding: embedding1, embeddingStatus: 'completed',
+      });
+      await contentRepo.insert({
+        title: 'AI Coding Tool Beta', url: testUrls[1], source: 'github',
+        content: 'Content B', date: new Date('2026-03-02'), category: 'ai',
+        tags: ['python'], summary: 'Summary B',
+        embedding: embedding2, embeddingStatus: 'completed',
+      });
+      await contentRepo.insert({
+        title: 'Unrelated Content', url: testUrls[2], source: 'news',
+        content: 'Content C', date: new Date('2026-03-03'), category: 'other',
+        tags: ['java'], summary: 'Summary C',
+        embedding: embedding3, embeddingStatus: 'completed',
+      });
 
-    // Verify the full pipeline executed correctly
-    expect(result.results).toHaveLength(2);
-    expect(result.total).toBe(2);
-    expect(result.results[0].similarity).toBe(0.9);
-    expect(result.results[1].similarity).toBe(0.8);
-    expect(result.results[0].title).toBe('Title 1');
+      // Mock EmbeddingService to return our query embedding (external HTTP API boundary)
+      const embeddingService = createMockEmbeddingService({
+        generateEmbedding: vi.fn().mockResolvedValue(queryEmbedding),
+      });
 
-    // Verify embedding was generated for the query
-    expect(embeddingService.generateEmbedding).toHaveBeenCalledWith('machine learning');
+      const queryService = new QueryService(contentRepo, embeddingService);
+      const result = await queryService.searchContext('AI coding tools', 2, 0);
 
-    // Verify semantic search used the embedding
-    expect(contentRepo.semanticSearch).toHaveBeenCalledWith([0.5, 0.6, 0.7], 10, 0);
-    expect(contentRepo.countByQuery).toHaveBeenCalledWith([0.5, 0.6, 0.7]);
+      // Should return 2 results (limit=2), sorted by similarity to queryEmbedding
+      expect(result.results).toHaveLength(2);
+      expect(result.total).toBeGreaterThanOrEqual(3); // at least 3 items with embeddings
+
+      // Top results should be the AI tools (close to queryEmbedding), not the unrelated content
+      expect(result.results[0].title).toBe('AI Coding Tool Alpha');
+      expect(result.results[1].title).toBe('AI Coding Tool Beta');
+
+      // Verify similarity scores are descending
+      expect(result.results[0].similarity).toBeGreaterThan(result.results[1].similarity);
+
+      // Verify result shape excludes internal fields
+      expect(result.results[0]).not.toHaveProperty('id');
+      expect(result.results[0]).not.toHaveProperty('embedding');
+      expect(result.results[0]).toHaveProperty('title');
+      expect(result.results[0]).toHaveProperty('url');
+      expect(result.results[0]).toHaveProperty('similarity');
+    } finally {
+      // Clean up
+      for (const url of testUrls) {
+        await db.execute(sql`DELETE FROM contents WHERE url = ${url}`);
+      }
+      await closeDb();
+    }
   });
 });

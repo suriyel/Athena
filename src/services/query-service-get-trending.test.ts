@@ -270,32 +270,93 @@ describe('extractNameFromUrl', () => {
   });
 });
 
-// [integration] feature#18 — verifies QueryService.getTrending wiring
-describe('QueryService.getTrending integration', () => {
-  it('[integration] should wire trending repo and content repo for end-to-end getTrending', async () => {
-    const trendingItems = [makeTrendingItem(1, 250), makeTrendingItem(2, 120)];
-    const trendingRepo = createMockTrendingRepo({
-      findTrending: vi.fn().mockResolvedValue(trendingItems),
-    });
-    const findByUrlMock = vi.fn()
-      .mockResolvedValueOnce(makeContentItem(1))
-      .mockResolvedValueOnce(null); // second item has no content
-    const contentRepo = createMockContentRepo({ findByUrl: findByUrlMock });
+// [integration] feature#18 — uses real PostgreSQL for getTrending with star_history + contents
+describe('QueryService.getTrending real DB integration', () => {
+  it('[integration] should getTrending against real PostgreSQL with star_history and contents enrichment', async () => {
+    const dbUrl = process.env.DATABASE_URL;
+    if (!dbUrl) {
+      console.log('[integration] skipped — DATABASE_URL not set');
+      return;
+    }
 
-    const qs = new QueryService(contentRepo, createMockEmbeddingService(), trendingRepo);
-    const result = await qs.getTrending(10, 0);
+    const { sql } = await import('drizzle-orm');
+    const { getDb, closeDb, resetDb } = await import('../db/connection.js');
+    const { ContentRepository } = await import('../repositories/content-repository.js');
+    const { TrendingRepository } = await import('../repositories/trending-repository.js');
 
-    expect(result.results).toHaveLength(2);
-    // First: enriched from content
-    expect(result.results[0].name).toBe('Owner1/Repo1');
-    expect(result.results[0].topics).toEqual(['typescript', 'cli']);
-    // Second: fallback
-    expect(result.results[1].name).toBe('owner2/repo2');
-    expect(result.results[1].description).toBeNull();
-    expect(result.results[1].topics).toEqual([]);
+    resetDb();
+    const db = getDb(dbUrl);
+    const contentRepo = new ContentRepository(db);
+    const trendingRepo = new TrendingRepository(db);
 
-    // Verify correct URLs passed to findByUrl
-    expect(findByUrlMock).toHaveBeenCalledWith('https://github.com/owner1/repo1');
-    expect(findByUrlMock).toHaveBeenCalledWith('https://github.com/owner2/repo2');
+    const testUrl1 = 'https://test.example.com/real-trending-18-a';
+    const testUrl2 = 'https://test.example.com/real-trending-18-b';
+
+    try {
+      // Clean up any leftover test data
+      await db.execute(sql`DELETE FROM star_history WHERE repo_url IN (${testUrl1}, ${testUrl2})`);
+      await db.execute(sql`DELETE FROM contents WHERE url IN (${testUrl1}, ${testUrl2})`);
+
+      // Insert content records (star_history.repo_url FK references contents.url)
+      await contentRepo.insert({
+        title: 'TrendTest/RepoAlpha', url: testUrl1, source: 'github',
+        content: 'Trending repo alpha content', date: new Date('2026-03-15'),
+        category: 'ai', tags: ['typescript', 'ai-tool'],
+        summary: 'A trending AI tool', embeddingStatus: 'pending',
+      });
+      await contentRepo.insert({
+        title: 'TrendTest/RepoBeta', url: testUrl2, source: 'github',
+        content: 'Trending repo beta content', date: new Date('2026-03-16'),
+        category: 'web', tags: ['react'],
+        summary: 'A trending web framework', embeddingStatus: 'pending',
+      });
+
+      // Insert star_history records — need today and 7 days ago for growth calculation
+      const today = new Date().toISOString().split('T')[0];
+      const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+
+      await db.execute(sql`
+        INSERT INTO star_history (repo_url, stars_count, recorded_at) VALUES
+          (${testUrl1}, 800, ${sevenDaysAgo}),
+          (${testUrl1}, 1200, ${today}),
+          (${testUrl2}, 500, ${sevenDaysAgo}),
+          (${testUrl2}, 650, ${today})
+        ON CONFLICT (repo_url, recorded_at) DO UPDATE SET stars_count = EXCLUDED.stars_count
+      `);
+
+      // Now test QueryService.getTrending with real repos
+      const qs = new QueryService(contentRepo, createMockEmbeddingService(), trendingRepo);
+      const result = await qs.getTrending(10, 0);
+
+      // Should have at least our 2 test repos
+      expect(result.results.length).toBeGreaterThanOrEqual(2);
+
+      // Find our test repos in the results
+      const repoAlpha = result.results.find(r => r.url === testUrl1);
+      const repoBeta = result.results.find(r => r.url === testUrl2);
+
+      expect(repoAlpha).toBeDefined();
+      expect(repoAlpha!.name).toBe('TrendTest/RepoAlpha');
+      expect(repoAlpha!.stars).toBe(1200);
+      expect(repoAlpha!.weeklyGrowth).toBe(400); // 1200 - 800
+      expect(repoAlpha!.topics).toEqual(['typescript', 'ai-tool']);
+      expect(repoAlpha!.description).toBe('A trending AI tool');
+
+      expect(repoBeta).toBeDefined();
+      expect(repoBeta!.name).toBe('TrendTest/RepoBeta');
+      expect(repoBeta!.stars).toBe(650);
+      expect(repoBeta!.weeklyGrowth).toBe(150); // 650 - 500
+      expect(repoBeta!.topics).toEqual(['react']);
+
+      // RepoAlpha should come before RepoBeta (higher growth)
+      const alphaIdx = result.results.indexOf(repoAlpha!);
+      const betaIdx = result.results.indexOf(repoBeta!);
+      expect(alphaIdx).toBeLessThan(betaIdx);
+    } finally {
+      // Clean up
+      await db.execute(sql`DELETE FROM star_history WHERE repo_url IN (${testUrl1}, ${testUrl2})`);
+      await db.execute(sql`DELETE FROM contents WHERE url IN (${testUrl1}, ${testUrl2})`);
+      await closeDb();
+    }
   });
 });
