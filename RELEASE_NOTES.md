@@ -28,6 +28,7 @@
 - Feature #22: TheVergeAdapter (scrapes The Verge AI/tech section using cheerio with CSS selectors from config, follows GenericBlogAdapter pattern, injectable fetch, relative URL resolution)
 - Feature #23: ArsAdapter (scrapes Ars Technica AI section using cheerio with CSS selectors from config, follows GenericBlogAdapter pattern, injectable fetch, relative URL resolution)
 - Feature #24: AieraAdapter (scrapes aiera.com.cn Chinese AI news using cheerio with CSS selectors from config, follows GenericBlogAdapter pattern)
+- Feature #25: AlmostHumanAdapter (scrapes almosthuman.cn Chinese AI news using cheerio with CSS selectors from config, follows GenericBlogAdapter pattern)
 
 ### Changed
 - (none yet)
