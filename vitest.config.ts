@@ -1,4 +1,7 @@
 import { defineConfig } from 'vitest/config';
+import { config } from 'dotenv';
+
+config(); // Load .env before tests run
 
 export default defineConfig({
   test: {
