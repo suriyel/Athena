@@ -13,6 +13,7 @@ Runnable examples demonstrating completed features. Each example corresponds to 
 | 6 | TrendingRepository (star time-series) | `06-trending-repository.ts` | `npx tsx examples/06-trending-repository.ts` |
 | 7 | EmbeddingService (DashScope API) | `07-embedding-service.ts` | `npx tsx examples/07-embedding-service.ts` |
 | 8 | SourceAdapter interface + Registry | `08-source-adapter-registry.ts` | `npx tsx examples/08-source-adapter-registry.ts` |
+| 9 | Data normalization (FR-008) | `09-data-normalization.ts` | `npx tsx examples/09-data-normalization.ts` |
 
 ---
 
