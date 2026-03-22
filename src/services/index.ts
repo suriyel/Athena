@@ -6,3 +6,6 @@ export type { NormalizedItem } from './normalizer.js';
 
 export { UrlDeduplicationService } from './url-dedup-service.js';
 export type { DuplicateCheckResult, ProcessItemResult } from './url-dedup-service.js';
+
+export { SemanticDeduplicationService } from './semantic-dedup-service.js';
+export type { SemanticCheckResult } from './semantic-dedup-service.js';
