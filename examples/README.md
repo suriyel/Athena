@@ -21,6 +21,7 @@ Runnable examples demonstrating completed features. Each example corresponds to 
 | 14 | GitHubApiAdapter | `14-github-api-adapter.ts` | `npx tsx examples/14-github-api-adapter.ts` |
 | 15 | MCP Server setup (Express + SDK) | `15-mcp-server-setup.ts` | `npx tsx examples/15-mcp-server-setup.ts` |
 | 16 | Parameter validation | `16-parameter-validation.ts` | `npx tsx examples/16-parameter-validation.ts` |
+| 17 | QueryService + semantic search | `17-query-service-search.ts` | `npx tsx examples/17-query-service-search.ts` |
 
 ---
 
