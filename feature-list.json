@@ -385,7 +385,9 @@
       "title": "TechCrunchAdapter",
       "description": "Scrapes TechCrunch AI section using cheerio with CSS selectors from config. Returns RawItem[] with article title, url, summary, date, author.",
       "priority": "medium",
-      "status": "failing",
+      "status": "passing",
+      "st_case_path": "docs/test-cases/feature-21-techcrunch-adapter.md",
+      "st_case_count": 7,
       "verification_steps": [
         "Given a valid TechCrunch HTML page, when TechCrunchAdapter.fetch(config) is called, then it returns RawItem[] with title, url, content, and metadata including author and date",
         "Given config contains CSS selectors {title: '.article-title', content: '.article-body'}, when fetch parses HTML, then it uses those selectors to extract data"

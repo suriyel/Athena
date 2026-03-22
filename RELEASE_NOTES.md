@@ -24,6 +24,7 @@
 - Feature #18: get_trending MCP tool (FR-002 — QueryService.getTrending enriches TrendingRepository data with ContentRepository content details, createGetTrendingHandler with default limit=10/offset=0, param validation, URL-based name fallback)
 - Feature #19: get_news MCP tool (FR-003, FR-004 — createGetNewsHandler with type/source/limit/offset params, QueryService.getNews mapping ContentItem to NewsItem, ContentRepository.countNews for total, ParameterValidator for source/type enum validation)
 - Feature #20: HackerNewsAdapter (scrapes news.ycombinator.com front page using cheerio, extracts stories with title, URL, site domain, score, commentCount as RawItem[], injectable fetch for testability)
+- Feature #21: TechCrunchAdapter (CSS-selector-driven adapter following GenericBlogAdapter pattern, configurable article/title/content/author/date selectors, config header merging, relative URL resolution)
 
 ### Changed
 - (none yet)

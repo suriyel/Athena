@@ -1,7 +1,7 @@
 # Task Progress — Athena
 
 ## Current State
-Progress: 20/37 · Last: #20 HackerNewsAdapter (2026-03-22) · Next: #21 TechCrunchAdapter
+Progress: 21/37 · Last: #21 TechCrunchAdapter (2026-03-22) · Next: #22 TheVergeAdapter
 
 ---
 
@@ -172,4 +172,13 @@ Progress: 20/37 · Last: #20 HackerNewsAdapter (2026-03-22) · Next: #21 TechCru
 - **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (100% line, 92% branch), Gate 2 PASS (89.55% mutation), Gate 3 PASS (24/25 unit pass, 1 integration env-blocked)
 - **ST**: 7 test cases (3 FUNC + 3 BNDRY + 1 SEC), all PASS
 - **Review**: S1-S5 all YES, D1-D5 all YES; P2/P3 noted (example created in persist step)
+- **Status**: PASSING
+
+### Session 14 — Feature #21 (2026-03-22)
+- **Feature**: #21 TechCrunchAdapter
+- **Service dependencies**: No (injectable fetch, CSS selectors from config)
+- **TDD**: 17 tests (16 unit + 1 integration), all pass
+- **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (95.89% line, 90.9% branch), Gate 2 PASS (84.85% mutation), Gate 3 PASS
+- **ST**: 7 test cases (3 FUNC + 3 BNDRY + 1 SEC), all PASS
+- **Review**: Fixed — export from index.ts, merge config headers, broader link fallback, added config=null test
 - **Status**: PASSING
