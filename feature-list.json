@@ -179,7 +179,9 @@
       "title": "SourceAdapter interface + Registry",
       "description": "Define SourceAdapter interface {name, type, fetch(config)} and SourceAdapterRegistry class that loads enabled adapters from source_configs table. Registry provides getEnabledAdapters().",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
+      "st_case_path": "docs/test-cases/feature-8-source-adapter-registry.md",
+      "st_case_count": 5,
       "verification_steps": [
         "Given a SourceAdapter implementation with name='test-adapter' and type='news', when registered with SourceAdapterRegistry, then getEnabledAdapters() includes it when source_configs has an enabled entry for 'test-adapter'",
         "Given source_configs has 3 entries (2 enabled, 1 disabled), when getEnabledAdapters() is called, then only the 2 enabled adapters with their configs are returned",

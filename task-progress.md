@@ -1,7 +1,7 @@
 # Task Progress — Athena
 
 ## Current State
-Progress: 7/37 · Last: #7 EmbeddingService (2026-03-22) · Next: #8 SourceAdapter interface + Registry
+Progress: 8/37 · Last: #8 SourceAdapter interface + Registry (2026-03-22) · Next: #9 Data normalization (FR-008)
 
 ---
 
@@ -66,4 +66,12 @@ Progress: 7/37 · Last: #7 EmbeddingService (2026-03-22) · Next: #8 SourceAdapt
 - **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (98.33% line, 97.22% branch), Gate 2 PASS (83.96% mutation), Gate 3 PASS (171/171)
 - **ST**: 5 test cases (3 FUNC + 2 BNDRY), all PASS
 - **Review**: PASS — documented deviations (1536 dim, compatible-mode URL), minor precondition gaps noted
+- **Status**: PASSING
+
+### Session 5 — Feature #8 (2026-03-22)
+- **Feature**: #8 SourceAdapter interface + Registry
+- **TDD**: 14 tests (9 unit + 5 repository incl. 2 integration), all pass
+- **Quality**: Gate 0 PASS (1 real test), Gate 1 PASS (96.95% line, 95.41% branch), Gate 2 PASS (100% mutation, 16/16), Gate 3 PASS (185/185)
+- **ST**: 5 test cases (3 FUNC + 2 BNDRY), all PASS
+- **Review**: PASS — all S1-S5, D1-D5, T1-T3 compliant
 - **Status**: PASSING

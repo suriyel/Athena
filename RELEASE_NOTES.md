@@ -11,6 +11,7 @@
 - Feature #5: ContentRepository (CRUD + vector search — insert, findByUrl, semanticSearch with pgvector cosine, findBySource, findNews with model_updates filter, countByQuery)
 - Feature #6: TrendingRepository (star time-series — recordStarCount with upsert, getGrowth with sliding window, findTrending with CTE-based weekly growth ranking)
 - Feature #7: EmbeddingService (DashScope API — generateEmbedding, generateBatchEmbeddings, isAvailable with 429 retry, exponential backoff, batch chunking)
+- Feature #8: SourceAdapter interface + Registry (SourceAdapter interface with RawItem contract, SourceAdapterRegistry with config-driven getEnabledAdapters, SourceConfigRepository for source_configs table)
 
 ### Changed
 - (none yet)
