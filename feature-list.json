@@ -586,13 +586,15 @@
       "title": "AnthropicBlogAdapter",
       "description": "Scrapes Anthropic blog for model release announcements using cheerio.",
       "priority": "medium",
-      "status": "failing",
+      "status": "passing",
       "verification_steps": [
         "Given a valid Anthropic blog HTML page, when AnthropicBlogAdapter.fetch(config) is called, then it returns RawItem[] with title, url, content, and metadata"
       ],
       "dependencies": [
         8
-      ]
+      ],
+      "st_case_path": "docs/test-cases/feature-28-anthropic-blog-adapter.md",
+      "st_case_count": 7
     },
     {
       "id": 29,
