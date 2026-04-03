@@ -35,6 +35,7 @@
 - Feature #29: GoogleAIBlogAdapter (scrapes Google AI Blog for model release announcements using cheerio, type model_vendor, detects Gemini/PaLM/Gemma/Bard model families and release types)
 - Feature #30: MetaAIBlogAdapter (scrapes ai.meta.com/blog for model release announcements using cheerio, type model_vendor, detects Llama 4/3.x/2, Code Llama, SAM 2, Imagine model families and release types)
 - Feature #31: Star time-series (FR-002a) — PipelineService now injects TrendingRepository and calls recordStarCount() for each GitHub adapter item after normalization, recording daily star counts in star_history regardless of dedup outcome; enables weekly growth rate calculation for get_trending MCP tool
+- Feature #32: Trending classification (FR-002b) — normalizeItem now maps metadata.topics to NormalizedItem.tags for github source items; GitHub topic labels (e.g. "machine-learning", "python") are stored in contents.tags and returned as topics: string[] in get_trending MCP results
 
 ### Changed
 - (none yet)

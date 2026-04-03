@@ -1,11 +1,27 @@
 # Task Progress — Athena
 
 ## Current State
-Progress: 31/37 · Last: #31 Star time-series (FR-002a) (2026-04-03) · Next: #32 Trending classification (FR-002b)
+Progress: 32/37 · Last: #32 Trending classification (FR-002b) (2026-04-03) · Next: #33 Health check endpoint (NFR-005)
 
 ---
 
 ## Session Log
+
+### Feature #32: Trending classification (FR-002b) — PASS
+- Completed: 2026-04-03
+- Service dependencies: None (pure TypeScript normalizer fix)
+- TDD: 13 tests (12 unit + 1 integration), all pass ✓
+- Quality Gates: 99.21% line, 97.95% branch, 93.28% mutation
+- Feature-ST: 10 cases (7 FUNC + 3 BNDRY), all PASS
+- Inline Check: PASS (P2: 2/2 methods verified, T2: 13/13 tests found, D3: OK)
+- Git: ba4886c feat: Map GitHub topics to tags in normalizer for get_trending topics field (#32)
+#### Risks
+- ⚠ [Mutant] normalizer.ts:124 — BlockStatement/ConditionalExpression: equivalent mutant; guard at line 124 is redundant with switch default at line 142
+- ⚠ [Mutant] normalizer.ts:19 — ArrayDeclaration + 3 StringLiterals: static-constant mutants on VALID_SOURCE_TYPES; static initialization artifacts
+
+---
+
+---
 
 ### Feature #31: Star time-series (FR-002a) — PASS
 - Completed: 2026-04-03

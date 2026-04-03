@@ -22,10 +22,10 @@
     "test_dir": "src"
   },
   "constraints": [
-    "CON-001: No UI \u2014 system consumed only by OpenClaw Agent via MCP",
-    "CON-002: No real-time crawling \u2014 data collected on daily schedule only",
+    "CON-001: No UI — system consumed only by OpenClaw Agent via MCP",
+    "CON-002: No real-time crawling — data collected on daily schedule only",
     "CON-003: MCP protocol compatible with HTTP SSE transport",
-    "CON-004: MCP tool count \u2264 10 (current design: 3 tools)",
+    "CON-004: MCP tool count ≤ 10 (current design: 3 tools)",
     "CON-005: TypeScript technology stack",
     "CON-006: PostgreSQL + pgvector for data storage",
     "CON-007: Deployment via Docker and direct-run"
@@ -294,7 +294,7 @@
       "id": 12,
       "category": "core",
       "title": "PipelineService (FR-005)",
-      "description": "Orchestrates daily data collection. Uses node-cron to trigger at configured time. Iterates enabled adapters, applies retry policy (3x exponential backoff), runs normalization \u2192 URL dedup \u2192 embedding \u2192 semantic dedup \u2192 store pipeline. Logs summary to pipeline_runs.",
+      "description": "Orchestrates daily data collection. Uses node-cron to trigger at configured time. Iterates enabled adapters, applies retry policy (3x exponential backoff), runs normalization → URL dedup → embedding → semantic dedup → store pipeline. Logs summary to pipeline_runs.",
       "priority": "high",
       "status": "passing",
       "st_case_path": "docs/test-cases/feature-12-pipeline-service.md",
@@ -552,7 +552,7 @@
       "id": 26,
       "category": "extended",
       "title": "QbitaiAdapter",
-      "description": "Scrapes qbitai.com (Chinese AI news / \u91cf\u5b50\u4f4d) using cheerio.",
+      "description": "Scrapes qbitai.com (Chinese AI news / 量子位) using cheerio.",
       "priority": "medium",
       "status": "passing",
       "verification_steps": [
@@ -656,7 +656,7 @@
       "title": "Trending classification (FR-002b)",
       "description": "When returning trending results, include GitHub topic labels as the category/topics field. Topics come from GitHubApiAdapter metadata.",
       "priority": "medium",
-      "status": "failing",
+      "status": "passing",
       "verification_steps": [
         "Given a repo with GitHub topics ['machine-learning', 'python'], when included in get_trending results, then its topics field contains ['machine-learning', 'python']",
         "Given a repo with no GitHub topics, when included in get_trending results, then its topics field is an empty array []"
@@ -665,7 +665,10 @@
         6,
         14,
         18
-      ]
+      ],
+      "st_case_path": "docs/test-cases/feature-32-trending-classification.md",
+      "st_case_count": 10,
+      "git_sha": "ba4886c"
     },
     {
       "id": 33,
