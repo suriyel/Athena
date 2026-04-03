@@ -64,7 +64,25 @@ function extractAuthor(metadata: Record<string, unknown>, url: string, log: pino
   return value;
 }
 
-function extractTags(metadata: Record<string, unknown>, url: string, log: pino.Logger): string[] {
+function extractTags(
+  metadata: Record<string, unknown>,
+  url: string,
+  log: pino.Logger,
+  // For github source, topics live in metadata.topics (not metadata.tags)
+  sourceType?: string
+): string[] {
+  if (sourceType === 'github') {
+    const value = metadata.topics;
+    if (value == null) {
+      return [];
+    }
+    if (!Array.isArray(value)) {
+      log.warn({ field: 'topics', url, value }, 'Invalid type for topics in raw item');
+      return [];
+    }
+    return value as string[];
+  }
+
   const value = metadata.tags;
   if (value == null) {
     log.warn({ field: 'tags', url }, 'Missing optional field in raw item');
@@ -131,7 +149,7 @@ export function normalizeItem(raw: RawItem, source: SourceType, log?: pino.Logge
     content: raw.content,
     date: extractDate(metadata, raw.url, _log),
     category: extractStringField(metadata, 'category', raw.url, '', _log),
-    tags: extractTags(metadata, raw.url, _log),
+    tags: extractTags(metadata, raw.url, _log, source),
     author: extractAuthor(metadata, raw.url, _log),
     language: extractStringField(metadata, 'language', raw.url, '', _log),
     summary: extractStringField(metadata, 'summary', raw.url, '', _log),

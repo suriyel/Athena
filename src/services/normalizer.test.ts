@@ -62,7 +62,7 @@ describe('normalizeItem', () => {
     expect(result.content).toBe('A great repository');
     expect(result.date).toEqual(new Date('2026-01-01'));
     expect(result.category).toBe('oss');
-    expect(result.tags).toEqual(['ml', 'python']);
+    expect(result.tags).toEqual(['ai']); // github source uses metadata.topics (not metadata.tags)
     expect(result.author).toBe('dev1');
     expect(result.language).toBe('en');
     expect(result.summary).toBe('A repo for AI');
@@ -245,13 +245,13 @@ describe('normalizeItem', () => {
     expect(() => normalizeItem(raw, '' as any, mockLogger)).toThrow('Unknown source type: ');
   });
 
-  // T11: Non-array tags → default to []
-  it('should default tags to empty array when metadata.tags is not an array', () => {
+  // T11: Non-array tags for non-github source → default to []
+  it('should default tags to empty array when metadata.tags is not an array (news source)', () => {
     const raw = makeRawItem({
       metadata: { tags: 'not-an-array', date: '2026-01-01' },
     });
 
-    const result = normalizeItem(raw, 'github', mockLogger);
+    const result = normalizeItem(raw, 'news', mockLogger);
 
     expect(result.tags).toEqual([]);
     expect(mockLogger.warn).toHaveBeenCalledWith(
@@ -406,6 +406,151 @@ describe('normalizeItem', () => {
       (call: any[]) => JSON.stringify(call).includes('tags')
     );
     expect(tagsWarning).toBe(false);
+  });
+});
+
+// Feature #32: Trending classification (FR-002b)
+// Tests that GitHub topics from metadata.topics flow into NormalizedItem.tags
+describe('normalizeItem — Feature #32 trending classification', () => {
+  let mockLogger: ReturnType<typeof makeMockLogger>;
+
+  beforeEach(() => {
+    mockLogger = makeMockLogger();
+  });
+
+  function warnCalledWithField(logger: ReturnType<typeof makeMockLogger>, field: string): boolean {
+    return logger.warn.mock.calls.some((call: any[]) => call[0]?.field === field);
+  }
+
+  // T-32-01: github source with topics → tags = topics (FR-002b AC-1)
+  it('should map metadata.topics to tags for github source (T-32-01)', () => {
+    const raw = makeRawItem({
+      metadata: { topics: ['machine-learning', 'python'], date: '2026-01-01' },
+    });
+
+    const result = normalizeItem(raw, 'github', mockLogger);
+
+    expect(result.tags).toEqual(['machine-learning', 'python']);
+    expect(warnCalledWithField(mockLogger, 'tags')).toBe(false);
+    expect(warnCalledWithField(mockLogger, 'topics')).toBe(false);
+  });
+
+  // T-32-02/09: github source with empty topics array → tags = [], no warning (FR-002b AC-2)
+  it('should return empty tags and no warning when metadata.topics is empty array (T-32-02)', () => {
+    const raw = makeRawItem({
+      metadata: { topics: [], date: '2026-01-01' },
+    });
+
+    const result = normalizeItem(raw, 'github', mockLogger);
+
+    expect(result.tags).toEqual([]);
+    expect(warnCalledWithField(mockLogger, 'tags')).toBe(false);
+    expect(warnCalledWithField(mockLogger, 'topics')).toBe(false);
+  });
+
+  // T-32-03: github source — tags and sourceSpecific.topics both sourced from metadata.topics
+  it('should have consistent tags and sourceSpecific.topics from metadata.topics (T-32-03)', () => {
+    const raw = makeRawItem({
+      metadata: { topics: ['nlp'], date: '2026-01-01' },
+    });
+
+    const result = normalizeItem(raw, 'github', mockLogger);
+
+    expect(result.tags).toEqual(['nlp']);
+    expect((result.sourceSpecific as any).topics).toEqual(['nlp']);
+  });
+
+  // T-32-04: news source still uses metadata.tags (regression guard)
+  it('should still use metadata.tags for news source (T-32-04)', () => {
+    const raw = makeRawItem({
+      metadata: { tags: ['ai', 'llm'], date: '2026-01-01' },
+    });
+
+    const result = normalizeItem(raw, 'news', mockLogger);
+
+    expect(result.tags).toEqual(['ai', 'llm']);
+  });
+
+  // T-32-05: model_vendor source still uses metadata.tags (regression guard)
+  it('should still use metadata.tags for model_vendor source (T-32-05)', () => {
+    const raw = makeRawItem({
+      metadata: { tags: ['llm'], date: '2026-01-01' },
+    });
+
+    const result = normalizeItem(raw, 'model_vendor', mockLogger);
+
+    expect(result.tags).toEqual(['llm']);
+  });
+
+  // T-32-06: github source with non-array metadata.topics → tags = [], warn with field='topics'
+  it('should return empty tags and warn topics field when metadata.topics is non-array (T-32-06)', () => {
+    const raw = makeRawItem({
+      metadata: { topics: 'not-an-array', date: '2026-01-01' },
+    });
+
+    const result = normalizeItem(raw, 'github', mockLogger);
+
+    expect(result.tags).toEqual([]);
+    expect(mockLogger.warn).toHaveBeenCalledWith(
+      { field: 'topics', url: 'https://example.com/test', value: 'not-an-array' },
+      'Invalid type for topics in raw item'
+    );
+  });
+
+  // T-32-07: github source with no metadata.topics key → tags = [], no warning emitted
+  it('should return empty tags with no warning when metadata.topics is absent (T-32-07)', () => {
+    const raw = makeRawItem({
+      metadata: { date: '2026-01-01' },
+    });
+
+    const result = normalizeItem(raw, 'github', mockLogger);
+
+    expect(result.tags).toEqual([]);
+    expect(warnCalledWithField(mockLogger, 'topics')).toBe(false);
+    expect(warnCalledWithField(mockLogger, 'tags')).toBe(false);
+  });
+
+  // T-32-08: github source with metadata.topics = null → tags = [], no warning
+  it('should return empty tags with no warning when metadata.topics is null (T-32-08)', () => {
+    const raw = makeRawItem({
+      metadata: { topics: null, date: '2026-01-01' },
+    });
+
+    const result = normalizeItem(raw, 'github', mockLogger);
+
+    expect(result.tags).toEqual([]);
+    expect(warnCalledWithField(mockLogger, 'topics')).toBe(false);
+    expect(warnCalledWithField(mockLogger, 'tags')).toBe(false);
+  });
+
+  // T-32-10: github source with single topic → tags = ['python']
+  it('should return single-element tags array from single metadata.topics entry (T-32-10)', () => {
+    const raw = makeRawItem({
+      metadata: { topics: ['python'], date: '2026-01-01' },
+    });
+
+    const result = normalizeItem(raw, 'github', mockLogger);
+
+    expect(result.tags).toEqual(['python']);
+  });
+
+  // T-32-11: github source with both metadata.topics and metadata.tags → topics takes precedence
+  it('should use metadata.topics over metadata.tags for github source when both present (T-32-11)', () => {
+    const raw = makeRawItem({
+      metadata: { topics: ['a'], tags: ['b'], date: '2026-01-01' },
+    });
+
+    const result = normalizeItem(raw, 'github', mockLogger);
+
+    expect(result.tags).toEqual(['a']);
+    expect(result.tags).not.toContain('b');
+  });
+
+  // T-32-12: unknown source still throws (regression guard)
+  it('should throw for unknown source type (T-32-12)', () => {
+    const raw = makeRawItem();
+
+    expect(() => normalizeItem(raw, 'unknown' as any, mockLogger)).toThrow('Unknown source type: unknown');
   });
 });
 
