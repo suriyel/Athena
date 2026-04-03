@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import request from 'supertest';
 import { createMcpServerSetup, McpServerSetup } from './mcp-server-setup.js';
+import type { HealthChecker } from './health-checker.js';
 import { logger } from '../logger/index.js';
 
 // Security: N/A — internal MCP server with no auth (single-user system per CON-001)
@@ -441,5 +442,80 @@ describe('McpServerSetup', () => {
     expect(body.error).toBeDefined();
     const error = body.error as { code: number; message: string };
     expect(error.message).toBe('Session not found');
+  });
+});
+
+describe('/health route', () => {
+  let setup: McpServerSetup;
+
+  afterEach(async () => {
+    await setup.stop();
+  });
+
+  function makeChecker(result: object): HealthChecker {
+    return { check: vi.fn().mockResolvedValue(result) } as unknown as HealthChecker;
+  }
+
+  // T07: healthy checker → HTTP 200, status='ok', all fields present
+  // [unit]
+  it('should return 200 with status ok when checker returns healthy result', async () => {
+    setup = createMcpServerSetup({
+      port: 0,
+      healthChecker: makeChecker({ status: 'ok', components: { db: 'ok', embedding: 'ok' }, uptime: 123.4 }),
+    });
+    const app = setup.getApp();
+
+    const res = await request(app).get('/health');
+
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe('ok');
+    expect(res.body.components.db).toBe('ok');
+    expect(res.body.components.embedding).toBe('ok');
+    expect(typeof res.body.uptime).toBe('number');
+    expect(res.body.uptime).toBe(123.4);
+  });
+
+  // T08: degraded checker → HTTP 200 (NOT 503/500), status='degraded'
+  // [unit]
+  it('should return 200 (not 503) with status degraded when checker returns degraded', async () => {
+    setup = createMcpServerSetup({
+      port: 0,
+      healthChecker: makeChecker({ status: 'degraded', components: { db: 'error', embedding: 'ok' }, uptime: 50 }),
+    });
+    const app = setup.getApp();
+
+    const res = await request(app).get('/health');
+
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe('degraded');
+    expect(res.body.components.db).toBe('error');
+    expect(res.body.components.embedding).toBe('ok');
+  });
+
+  // T09: checker throws unexpectedly → route catches → HTTP 200, status='degraded'
+  // [unit]
+  it('should return 200 with degraded status when checker rejects unexpectedly', async () => {
+    const throwingChecker = { check: vi.fn().mockRejectedValue(new Error('unexpected internal error')) } as unknown as HealthChecker;
+    setup = createMcpServerSetup({ port: 0, healthChecker: throwingChecker });
+    const app = setup.getApp();
+
+    const res = await request(app).get('/health');
+
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe('degraded');
+  });
+
+  // T11: Content-Type is application/json for /health responses
+  // [unit]
+  it('should respond with Content-Type application/json for GET /health', async () => {
+    setup = createMcpServerSetup({
+      port: 0,
+      healthChecker: makeChecker({ status: 'ok', components: { db: 'ok', embedding: 'ok' }, uptime: 1 }),
+    });
+    const app = setup.getApp();
+
+    const res = await request(app).get('/health');
+
+    expect(res.headers['content-type']).toMatch(/application\/json/);
   });
 });

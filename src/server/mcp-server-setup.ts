@@ -1,14 +1,17 @@
 import { randomUUID } from 'node:crypto';
 import type { Server } from 'node:http';
+import pg from 'pg';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { createMcpExpressApp } from '@modelcontextprotocol/sdk/server/express.js';
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
 import type { Express, Request, Response } from 'express';
 import { logger } from '../logger/index.js';
+import { HealthChecker } from './health-checker.js';
 
 export interface McpServerSetupConfig {
   port: number;
+  healthChecker?: HealthChecker;
 }
 
 export class McpServerSetup {
@@ -17,6 +20,7 @@ export class McpServerSetup {
   private transports: Map<string, StreamableHTTPServerTransport>;
   private httpServer: Server | null = null;
   private port: number;
+  private healthChecker: HealthChecker;
 
   constructor(config: McpServerSetupConfig) {
     this.port = config.port;
@@ -28,10 +32,28 @@ export class McpServerSetup {
       { capabilities: { tools: {} } },
     );
 
+    this.healthChecker = config.healthChecker ?? new HealthChecker(
+      new pg.Pool({ connectionString: process.env.DATABASE_URL ?? '' }),
+      logger,
+    );
+
     this.setupRoutes();
   }
 
   private setupRoutes(): void {
+    this.app.get('/health', async (_req: Request, res: Response) => {
+      try {
+        const result = await this.healthChecker.check();
+        res.status(200).json(result);
+      } catch {
+        res.status(200).json({
+          status: 'degraded',
+          components: { db: 'error', embedding: 'error' },
+          uptime: process.uptime(),
+        });
+      }
+    });
+
     this.app.post('/mcp', async (req: Request, res: Response) => {
       const body = req.body;
 
