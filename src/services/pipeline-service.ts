@@ -10,6 +10,7 @@ import { RetryPolicy } from './retry-policy.js';
 import { pipelineRuns } from '../db/schema.js';
 import { eq } from 'drizzle-orm';
 import type { DrizzleInstance } from '../db/connection.js';
+import type { TrendingRepository } from '../repositories/trending-repository.js';
 import type pino from 'pino';
 
 export interface PipelineRunSummary {
@@ -41,6 +42,7 @@ export interface PipelineServiceOptions {
   logger: pino.Logger;
   retryMaxRetries: number;
   retryBaseDelay: number;
+  trendingRepo: TrendingRepository;
 }
 
 export class PipelineService {
@@ -52,6 +54,7 @@ export class PipelineService {
   private db: DrizzleInstance;
   private retryPolicy: RetryPolicy;
   private logger: pino.Logger;
+  private trendingRepo: TrendingRepository;
 
   constructor(options: PipelineServiceOptions) {
     this.adapterRegistry = options.adapterRegistry;
@@ -61,6 +64,7 @@ export class PipelineService {
     this.semanticDedup = options.semanticDedup;
     this.db = options.db;
     this.logger = options.logger;
+    this.trendingRepo = options.trendingRepo;
     this.retryPolicy = new RetryPolicy(
       options.retryMaxRetries,
       options.retryBaseDelay,
@@ -142,6 +146,18 @@ export class PipelineService {
 
       for (const raw of rawItems) {
         const normalized = normalizeItem(raw, adapter.type, this.logger);
+
+        if (adapter.type === 'github') {
+          const stars = normalized.sourceSpecific.stars;
+          if (stars != null) {
+            try {
+              await this.trendingRepo.recordStarCount(normalized.url, stars as number);
+            } catch (error) {
+              this.logger.warn({ url: normalized.url, error }, 'recordStarCount failed, continuing');
+            }
+          }
+        }
+
         const itemResult = await this.processItem(normalized);
 
         if (itemResult.status === 'added' || itemResult.status === 'added_pending_embedding') {

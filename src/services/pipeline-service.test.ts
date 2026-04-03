@@ -53,6 +53,7 @@ describe('PipelineService', () => {
   let logger: pino.Logger;
   let service: PipelineService;
   let mockDb: any;
+  let mockTrendingRepo: any;
 
   beforeEach(() => {
     logger = createLogger({ level: 'silent' });
@@ -101,6 +102,12 @@ describe('PipelineService', () => {
       }),
     };
 
+    mockTrendingRepo = {
+      recordStarCount: vi.fn().mockResolvedValue(undefined),
+      getGrowth: vi.fn(),
+      findTrending: vi.fn(),
+    };
+
     service = new PipelineService({
       adapterRegistry: mockRegistry,
       contentRepo: mockContentRepo,
@@ -111,6 +118,7 @@ describe('PipelineService', () => {
       logger,
       retryMaxRetries: 3,
       retryBaseDelay: 1000,
+      trendingRepo: mockTrendingRepo,
     });
   });
 
@@ -190,6 +198,7 @@ describe('PipelineService', () => {
         logger,
         retryMaxRetries: 3,
         retryBaseDelay: 1, // 1ms for fast tests
+        trendingRepo: mockTrendingRepo,
       });
 
       const summary = await service.runDaily();
@@ -487,6 +496,7 @@ describe('PipelineService', () => {
         logger,
         retryMaxRetries: 3,
         retryBaseDelay: 1,
+        trendingRepo: mockTrendingRepo,
       });
 
       await service.runDaily();
@@ -520,6 +530,7 @@ describe('PipelineService', () => {
         logger,
         retryMaxRetries: 3,
         retryBaseDelay: 1,
+        trendingRepo: mockTrendingRepo,
       });
 
       await service.runDaily();
@@ -554,6 +565,7 @@ describe('PipelineService', () => {
         logger,
         retryMaxRetries: 3,
         retryBaseDelay: 1,
+        trendingRepo: mockTrendingRepo,
       });
 
       await service.runDaily();
@@ -584,6 +596,7 @@ describe('PipelineService', () => {
         logger,
         retryMaxRetries: 3,
         retryBaseDelay: 1,
+        trendingRepo: mockTrendingRepo,
       });
 
       await service.runDaily();
@@ -612,6 +625,7 @@ describe('PipelineService', () => {
         logger,
         retryMaxRetries: 0,
         retryBaseDelay: 1,
+        trendingRepo: mockTrendingRepo,
       });
 
       await service.runDaily();
@@ -671,6 +685,7 @@ describe('PipelineService integration', () => {
       logger,
       retryMaxRetries: 3,
       retryBaseDelay: 1,
+      trendingRepo: { recordStarCount: vi.fn().mockResolvedValue(undefined), getGrowth: vi.fn(), findTrending: vi.fn() } as any,
     });
 
     const summary = await realService.runDaily();
@@ -774,6 +789,7 @@ describe('PipelineService integration', () => {
       logger,
       retryMaxRetries: 0,
       retryBaseDelay: 1,
+      trendingRepo: { recordStarCount: vi.fn().mockResolvedValue(undefined), getGrowth: vi.fn(), findTrending: vi.fn() } as any,
     });
 
     const summary = await realService.runDaily();
