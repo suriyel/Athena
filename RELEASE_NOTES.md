@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Feature #33: Health check endpoint — GET /health returns JSON with overall status ('ok'/'degraded'), per-component status (db/embedding), and uptime; always returns HTTP 200 so container probes distinguish alive-but-degraded from dead
 - Initial project scaffold
 - Feature #1: Project skeleton + build config (TypeScript, vitest, stryker, 3-layer directory structure)
 - Feature #2: DB schema + Drizzle migration (contents, star_history, source_configs, pipeline_runs tables with pgvector support)

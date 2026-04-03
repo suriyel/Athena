@@ -22,10 +22,10 @@
     "test_dir": "src"
   },
   "constraints": [
-    "CON-001: No UI — system consumed only by OpenClaw Agent via MCP",
-    "CON-002: No real-time crawling — data collected on daily schedule only",
+    "CON-001: No UI \u2014 system consumed only by OpenClaw Agent via MCP",
+    "CON-002: No real-time crawling \u2014 data collected on daily schedule only",
     "CON-003: MCP protocol compatible with HTTP SSE transport",
-    "CON-004: MCP tool count ≤ 10 (current design: 3 tools)",
+    "CON-004: MCP tool count \u2264 10 (current design: 3 tools)",
     "CON-005: TypeScript technology stack",
     "CON-006: PostgreSQL + pgvector for data storage",
     "CON-007: Deployment via Docker and direct-run"
@@ -294,7 +294,7 @@
       "id": 12,
       "category": "core",
       "title": "PipelineService (FR-005)",
-      "description": "Orchestrates daily data collection. Uses node-cron to trigger at configured time. Iterates enabled adapters, applies retry policy (3x exponential backoff), runs normalization → URL dedup → embedding → semantic dedup → store pipeline. Logs summary to pipeline_runs.",
+      "description": "Orchestrates daily data collection. Uses node-cron to trigger at configured time. Iterates enabled adapters, applies retry policy (3x exponential backoff), runs normalization \u2192 URL dedup \u2192 embedding \u2192 semantic dedup \u2192 store pipeline. Logs summary to pipeline_runs.",
       "priority": "high",
       "status": "passing",
       "st_case_path": "docs/test-cases/feature-12-pipeline-service.md",
@@ -552,7 +552,7 @@
       "id": 26,
       "category": "extended",
       "title": "QbitaiAdapter",
-      "description": "Scrapes qbitai.com (Chinese AI news / 量子位) using cheerio.",
+      "description": "Scrapes qbitai.com (Chinese AI news / \u91cf\u5b50\u4f4d) using cheerio.",
       "priority": "medium",
       "status": "passing",
       "verification_steps": [
@@ -676,7 +676,7 @@
       "title": "Health check endpoint (NFR-005)",
       "description": "GET /health returns JSON with system status, DB connectivity check, and embedding service availability. Returns 200 with component status.",
       "priority": "low",
-      "status": "failing",
+      "status": "passing",
       "verification_steps": [
         "Given DB is connected and embedding service is reachable, when GET /health is called, then response is 200 with {status: 'ok', components: {db: 'ok', embedding: 'ok'}, uptime: <number>}",
         "Given DB is disconnected, when GET /health is called, then response is 200 with {status: 'degraded', components: {db: 'error', embedding: 'ok'}}"
@@ -685,7 +685,10 @@
         5,
         7,
         15
-      ]
+      ],
+      "st_case_path": "docs/test-cases/feature-33-health-check-endpoint.md",
+      "st_case_count": 7,
+      "git_sha": "983894c"
     },
     {
       "id": 34,

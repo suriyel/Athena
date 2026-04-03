@@ -1,7 +1,18 @@
 # Task Progress — Athena
 
 ## Current State
-Progress: 32/37 · Last: #32 Trending classification (FR-002b) (2026-04-03) · Next: #33 Health check endpoint (NFR-005)
+Progress: 33/37 · Last: #33 Health check endpoint (NFR-005) (2026-04-03) · Next: #34 Docker deployment (CON-007)
+
+---
+
+### Feature #33: Health check endpoint (NFR-005) — PASS
+- Completed: 2026-04-03
+- Service dependencies: Yes — DATABASE_URL (DB connectivity probe), DASHSCOPE_API_KEY (embedding availability check)
+- TDD: 13 tests (9 unit + 4 integration/route), all pass ✓
+- Quality Gates: NFR exempt — coverage/mutation gates waived; Gate 0: 31 tests pass
+- Feature-ST: 7 cases (5 FUNC + 2 BNDRY), all PASS
+- Inline Check: PASS (P2: 3/3 methods verified, T2: 13/13 tests found, D3: OK)
+- Git: 983894c feat: Implement GET /health endpoint with DB and embedding probes (#33)
 
 ---
 
