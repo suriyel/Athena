@@ -1,11 +1,27 @@
 # Task Progress — Athena
 
 ## Current State
-Progress: 30/37 · Last: #30 MetaAIBlogAdapter (2026-04-03) · Next: #31 Star time-series (FR-002a)
+Progress: 31/37 · Last: #31 Star time-series (FR-002a) (2026-04-03) · Next: #32 Trending classification (FR-002b)
 
 ---
 
 ## Session Log
+
+### Feature #31: Star time-series (FR-002a) — PASS
+- Completed: 2026-04-03
+- TDD: 14 tests (12 unit + 2 integration), all pass ✓
+- Quality Gates: 96.42% line, 94.58% branch, 86% mutation
+- Feature-ST: 8 cases, all PASS
+- Inline Check: PASS (P2: 3/3 methods verified, T2: 14/14 tests found, D3: OK)
+- Git: a3e8f9d feat: Wire PipelineService to record daily star counts in star_history (#31)
+#### Risks
+- ⚠ [Mutant] pipeline-service.ts:150 — `if (adapter.type === 'github')` → `if (true)` equivalent mutant; inner null guard prevents incorrect calls
+- ⚠ [Mutant] pipeline-service.ts:185,208 — skipped status string literals survive; pre-existing gap from feature #12
+- ⚠ [Mutant] pipeline-service.ts:113 — logger error argument literals survive; low-value equivalents
+- ⚠ [Mutant] pipeline-service.ts:117 — `if (runId !== null)` → `if (true)` survives; pre-existing gap from feature #12
+- ⚠ [Coverage] github-trending-adapter.ts — 0% coverage due to network isolation; pre-existing from feature #13
+
+---
 
 ### Session 0 — Initialization (2026-03-22)
 - **Phase**: Requirements → UCD (skipped, no UI) → Design → Init

@@ -22,10 +22,10 @@
     "test_dir": "src"
   },
   "constraints": [
-    "CON-001: No UI — system consumed only by OpenClaw Agent via MCP",
-    "CON-002: No real-time crawling — data collected on daily schedule only",
+    "CON-001: No UI \u2014 system consumed only by OpenClaw Agent via MCP",
+    "CON-002: No real-time crawling \u2014 data collected on daily schedule only",
     "CON-003: MCP protocol compatible with HTTP SSE transport",
-    "CON-004: MCP tool count ≤ 10 (current design: 3 tools)",
+    "CON-004: MCP tool count \u2264 10 (current design: 3 tools)",
     "CON-005: TypeScript technology stack",
     "CON-006: PostgreSQL + pgvector for data storage",
     "CON-007: Deployment via Docker and direct-run"
@@ -294,7 +294,7 @@
       "id": 12,
       "category": "core",
       "title": "PipelineService (FR-005)",
-      "description": "Orchestrates daily data collection. Uses node-cron to trigger at configured time. Iterates enabled adapters, applies retry policy (3x exponential backoff), runs normalization → URL dedup → embedding → semantic dedup → store pipeline. Logs summary to pipeline_runs.",
+      "description": "Orchestrates daily data collection. Uses node-cron to trigger at configured time. Iterates enabled adapters, applies retry policy (3x exponential backoff), runs normalization \u2192 URL dedup \u2192 embedding \u2192 semantic dedup \u2192 store pipeline. Logs summary to pipeline_runs.",
       "priority": "high",
       "status": "passing",
       "st_case_path": "docs/test-cases/feature-12-pipeline-service.md",
@@ -552,7 +552,7 @@
       "id": 26,
       "category": "extended",
       "title": "QbitaiAdapter",
-      "description": "Scrapes qbitai.com (Chinese AI news / 量子位) using cheerio.",
+      "description": "Scrapes qbitai.com (Chinese AI news / \u91cf\u5b50\u4f4d) using cheerio.",
       "priority": "medium",
       "status": "passing",
       "verification_steps": [
@@ -636,7 +636,7 @@
       "title": "Star time-series (FR-002a)",
       "description": "During GitHub data collection, record daily star counts in star_history table. PipelineService calls TrendingRepository.recordStarCount() for each crawled repo.",
       "priority": "medium",
-      "status": "failing",
+      "status": "passing",
       "verification_steps": [
         "Given GitHubApiAdapter returns repo with stars=1500, when pipeline processes it, then TrendingRepository.recordStarCount(repoUrl, 1500) is called and a star_history record with today's date is created",
         "Given a repo already has a star_history entry for today, when recordStarCount is called again, then it updates the existing entry (UPSERT) rather than creating a duplicate"
@@ -645,7 +645,10 @@
         6,
         12,
         14
-      ]
+      ],
+      "st_case_path": "docs/test-cases/feature-31-star-time-series-fr-002a.md",
+      "st_case_count": 8,
+      "git_sha": "a3e8f9d"
     },
     {
       "id": 32,
