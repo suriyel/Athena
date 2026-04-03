@@ -1,7 +1,7 @@
 # Task Progress — Athena
 
 ## Current State
-Progress: 28/37 · Last: #28 AnthropicBlogAdapter (2026-03-23) · Next: #29 GoogleAIBlogAdapter
+Progress: 29/37 · Last: #29 GoogleAIBlogAdapter (2026-04-03) · Next: #30 MetaAIBlogAdapter
 
 ---
 
@@ -246,3 +246,15 @@ Progress: 28/37 · Last: #28 AnthropicBlogAdapter (2026-03-23) · Next: #29 Goog
 - **ST**: 7 test cases (3 FUNC + 3 BNDRY + 1 SEC), all PASS
 - **Review**: PASS — all S1-S5, D1-D5, R1-R3 compliant
 - **Status**: PASSING
+
+### Feature #29: GoogleAIBlogAdapter — PASS
+- Completed: 2026-04-03
+- Service dependencies: No (injectable fetch, CSS selectors from config)
+- TDD: green ✓ (44 tests: 43 unit + 1 integration)
+- Quality Gates: 100% line, 95.91% branch, 84.29% mutation
+- Feature-ST: 7 cases (3 FUNC + 3 BNDRY + 1 SEC), all PASS
+- Inline Check: PASS (P2: 4/4 methods verified, T2: 34/34 tests found, D3: OK)
+- Git: 111a33c feat: Complete Feature #29: GoogleAIBlogAdapter
+#### Risks
+- ⚠ [Mutant] src/adapters/google-ai-blog-adapter.ts:15-27 — 21 surviving regex mutants are equivalent (optional quantifiers in model name patterns)
+- ⚠ [Mutation] Mutation score 84.29% — within +5% of 80% threshold

@@ -32,6 +32,7 @@
 - Feature #26: QbitaiAdapter (scrapes qbitai.com 量子位 Chinese AI news using cheerio with CSS selectors from config, follows GenericBlogAdapter pattern)
 - Feature #27: OpenAIBlogAdapter (scrapes OpenAI blog for model release announcements using cheerio, type model_vendor for FR-004, enriches metadata with model_name detection and release_type classification)
 - Feature #28: AnthropicBlogAdapter (scrapes Anthropic blog for model release announcements using cheerio, type model_vendor, detects Claude model variants and release types)
+- Feature #29: GoogleAIBlogAdapter (scrapes Google AI Blog for model release announcements using cheerio, type model_vendor, detects Gemini/PaLM/Gemma/Bard model families and release types)
 
 ### Changed
 - (none yet)
