@@ -1,7 +1,7 @@
 # Task Progress — Athena
 
 ## Current State
-Progress: 29/37 · Last: #29 GoogleAIBlogAdapter (2026-04-03) · Next: #30 MetaAIBlogAdapter
+Progress: 30/37 · Last: #30 MetaAIBlogAdapter (2026-04-03) · Next: #31 Star time-series (FR-002a)
 
 ---
 
@@ -258,3 +258,16 @@ Progress: 29/37 · Last: #29 GoogleAIBlogAdapter (2026-04-03) · Next: #30 MetaA
 #### Risks
 - ⚠ [Mutant] src/adapters/google-ai-blog-adapter.ts:15-27 — 21 surviving regex mutants are equivalent (optional quantifiers in model name patterns)
 - ⚠ [Mutation] Mutation score 84.29% — within +5% of 80% threshold
+
+### Feature #30: MetaAIBlogAdapter — PASS
+- Completed: 2026-04-03
+- Service dependencies: No
+- TDD: green ✓ (38 tests: 37 unit + 1 integration)
+- Quality Gates: 100% line, 95.91% branch, 86.52% mutation
+- Feature-ST: 7 cases (3 FUNC + 3 BNDRY + 1 SEC), all PASS
+- Inline Check: PASS (P2: 4/4 methods verified, T2: 38/38 tests found, D3: cheerio ^1.0.0 OK)
+- Git: a9b0774 feat: Complete Feature #30: MetaAIBlogAdapter
+#### Risks
+- ⚠ [Mutant] src/adapters/meta-ai-blog-adapter.ts:15–24 — 13 surviving regex mutants equivalent (optional `[- ]?` separator; all tests use space separators)
+- ⚠ [Mutant] src/adapters/meta-ai-blog-adapter.ts:91,112 — 2 surviving `.trim()` removal mutants equivalent (test HTML has no leading/trailing whitespace)
+- ⚠ [Mutant] src/adapters/meta-ai-blog-adapter.ts:140 — `if (name === null)` → `if (true)` survived; narrow gap, no whitespace-variant test for Llama catch-all

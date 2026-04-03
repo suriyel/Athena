@@ -33,6 +33,7 @@
 - Feature #27: OpenAIBlogAdapter (scrapes OpenAI blog for model release announcements using cheerio, type model_vendor for FR-004, enriches metadata with model_name detection and release_type classification)
 - Feature #28: AnthropicBlogAdapter (scrapes Anthropic blog for model release announcements using cheerio, type model_vendor, detects Claude model variants and release types)
 - Feature #29: GoogleAIBlogAdapter (scrapes Google AI Blog for model release announcements using cheerio, type model_vendor, detects Gemini/PaLM/Gemma/Bard model families and release types)
+- Feature #30: MetaAIBlogAdapter (scrapes ai.meta.com/blog for model release announcements using cheerio, type model_vendor, detects Llama 4/3.x/2, Code Llama, SAM 2, Imagine model families and release types)
 
 ### Changed
 - (none yet)
