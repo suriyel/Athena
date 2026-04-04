@@ -39,6 +39,7 @@
 - Feature #32: Trending classification (FR-002b) — normalizeItem now maps metadata.topics to NormalizedItem.tags for github source items; GitHub topic labels (e.g. "machine-learning", "python") are stored in contents.tags and returned as topics: string[] in get_trending MCP results
 - Feature #33: Health check endpoint (NFR-005) — GET /health returns JSON with overall status ('ok'/'degraded'), per-component status (db/embedding), and uptime; always returns HTTP 200 so container probes distinguish alive-but-degraded from dead
 - Feature #34: Docker deployment (CON-007) — Multi-stage Dockerfile optimizes image size (excludes src/, devDeps from runtime); docker-compose.yml orchestrates app + PostgreSQL with healthcheck and volume persistence; .dockerignore excludes unnecessary files while preserving package-lock.json
+- Feature #35: Structured JSON logging (NFR-004) — All system components (MCP server, query service, pipeline, adapters, repositories) output JSON-formatted structured logs via pino with required fields (timestamp, level, msg); zero console.log usage in production code; supports configurable LOG_LEVEL for debugging and monitoring
 
 ### Changed
 - (none yet)

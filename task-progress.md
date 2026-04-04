@@ -1,7 +1,18 @@
 # Task Progress — Athena
 
 ## Current State
-Progress: 34/37 · Last: #34 Docker deployment (CON-007) (2026-04-04) · Next: #35 Structured JSON logging (NFR-004)
+Progress: 35/37 · Last: #35 Structured JSON logging (NFR-004) (2026-04-04) · Next: #36 Module independence (NFR-003)
+
+---
+
+### Feature #35: Structured JSON logging (NFR-004) — PASS
+- Completed: 2026-04-04
+- Service dependencies: No (pure logging validation, in-memory pino)
+- TDD: 26 tests (all unit, real pino logger), all pass ✓
+- Quality Gates: NFR exempt — coverage/mutation gates waived; Gate 0: 26 tests pass
+- Feature-ST: 8 test cases (6 FUNC + 2 BNDRY), all PASS
+- Inline Check: PASS (P2: pino methods verified, T2: 26/26 tests found, D3: pino ^9.7.0 matches design)
+- Git: f50cd9a feat: Implement structured JSON logging throughout system (NFR-004) (#35)
 
 ---
 

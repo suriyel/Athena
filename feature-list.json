@@ -716,7 +716,7 @@
       "title": "Structured JSON logging (NFR-004)",
       "description": "Verify all system components (server, pipeline, adapters, repositories) output JSON-formatted logs via pino. No console.log usage.",
       "priority": "low",
-      "status": "failing",
+      "status": "passing",
       "verification_steps": [
         "Given the system is running, when any component logs a message, then the output is a valid JSON line with timestamp, level, and msg fields",
         "Given a pipeline run completes, when reviewing logs, then each adapter fetch, dedup decision, and pipeline summary is logged in JSON format"
@@ -724,7 +724,11 @@
       "dependencies": [
         4,
         12
-      ]
+      ],
+      "st_case_path": "docs/test-cases/feature-35-structured-json-logging.md",
+      "st_case_count": 8,
+      "git_sha": "f50cd9a",
+      "report_path": "docs/report/feature-35-structured-json-logging-report.md"
     },
     {
       "id": 36,
