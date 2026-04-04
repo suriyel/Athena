@@ -707,7 +707,8 @@
       ],
       "st_case_path": "docs/test-cases/feature-34-docker-deployment.md",
       "st_case_count": 25,
-      "git_sha": "437b0a0"
+      "git_sha": "437b0a0",
+      "report_path": "docs/report/feature-34-docker-deployment-report.md"
     },
     {
       "id": 35,
