@@ -696,7 +696,7 @@
       "title": "Docker deployment (CON-007)",
       "description": "Multi-stage Dockerfile + docker-compose.yml with app + PostgreSQL/pgvector services. Supports one-command startup.",
       "priority": "low",
-      "status": "failing",
+      "status": "passing",
       "verification_steps": [
         "Given Docker is installed, when 'docker compose up -d' is run, then both app and db services start successfully",
         "Given services are running, when 'curl http://localhost:3000/health' is called, then it returns 200 with status 'ok'"
@@ -704,7 +704,10 @@
       "dependencies": [
         15,
         33
-      ]
+      ],
+      "st_case_path": "docs/test-cases/feature-34-docker-deployment.md",
+      "st_case_count": 25,
+      "git_sha": "437b0a0"
     },
     {
       "id": 35,

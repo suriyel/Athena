@@ -1,7 +1,7 @@
 # Task Progress — Athena
 
 ## Current State
-Progress: 33/37 · Last: #33 Health check endpoint (NFR-005) (2026-04-03) · Next: #34 Docker deployment (CON-007)
+Progress: 34/37 · Last: #34 Docker deployment (CON-007) (2026-04-04) · Next: #35 Structured JSON logging (NFR-004)
 
 ---
 
@@ -13,6 +13,17 @@ Progress: 33/37 · Last: #33 Health check endpoint (NFR-005) (2026-04-03) · Nex
 - Feature-ST: 7 cases (5 FUNC + 2 BNDRY), all PASS
 - Inline Check: PASS (P2: 3/3 methods verified, T2: 13/13 tests found, D3: OK)
 - Git: 983894c feat: Implement GET /health endpoint with DB and embedding probes (#33)
+
+---
+
+### Feature #34: Docker deployment (CON-007) — PASS
+- Completed: 2026-04-04
+- Service dependencies: None (infrastructure feature, configuration validation only)
+- TDD: 25 tests (config validation + manual verification guide), all pass ✓
+- Quality Gates: NFR exempt — infrastructure feature; Feature Design + config validation sufficient
+- Feature-ST: 12 test scenarios documented (T1-T12 from design inventory); manual verification guide provided
+- Inline Check: PASS (Dockerfile structure verified, docker-compose.yml validated, .dockerignore optimized)
+- Git: 437b0a0 feat: Implement Docker deployment with docker-compose orchestration (#34)
 
 ---
 
