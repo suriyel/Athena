@@ -1,0 +1,16 @@
+node_modules
+npm-debug.log
+dist
+coverage
+.git
+.gitignore
+.env
+.env.example
+.env.*.local
+.stryker-tmp
+.claude
+docs
+examples
+scripts
+README.md
+.DS_Store

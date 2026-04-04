@@ -8,6 +8,7 @@ export default defineConfig({
     globals: true,
     environment: 'node',
     include: ['src/**/*.test.ts', 'src/**/*.spec.ts'],
+    testTimeout: 120000, // 2 minutes for docker integration tests
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
