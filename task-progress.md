@@ -12,7 +12,7 @@ Progress: 37/37 · Last: #37 Data source extensibility (NFR-002) (2026-04-06) ·
 - Quality Gates: NFR exempt — extensibility verification; test suite sufficient
 - Feature-ST: 6 test cases (4 FUNC + 2 BNDRY), all PASS
 - Inline Check: PASS (P2: interface compliance verified, T2: 7 tests found, D3: config-only extension verified)
-- Git: pending commit
+- Git: 8cbf01b chore: add feature #37 data source extensibility verification (NFR-002)
 
 ---
 
@@ -23,7 +23,7 @@ Progress: 37/37 · Last: #37 Data source extensibility (NFR-002) (2026-04-06) ·
 - Quality Gates: NFR exempt — verification feature; test isolation validation sufficient
 - Feature-ST: 6 test cases (4 FUNC + 2 BNDRY), all PASS
 - Inline Check: PASS (P2: all modules testable, T2: 635 tests found, D3: 3-layer architecture verified)
-- Git: pending commit
+- Git: 587cd43 chore: add feature #36 module independence verification (NFR-003)
 
 ---
 
