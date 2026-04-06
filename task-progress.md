@@ -1,7 +1,18 @@
 # Task Progress — Athena
 
 ## Current State
-Progress: 35/37 · Last: #35 Structured JSON logging (NFR-004) (2026-04-04) · Next: #36 Module independence (NFR-003)
+Progress: 36/37 · Last: #36 Module independence (NFR-003) (2026-04-06) · Next: #37 Data source extensibility (NFR-002)
+
+---
+
+### Feature #36: Module independence (NFR-003) — PASS
+- Completed: 2026-04-06
+- Service dependencies: No (verification of test isolation, no runtime dependencies)
+- TDD: 635 tests total across 4 modules (adapters: 324, services: 170, server: 78, repositories: 63), all unit tests pass
+- Quality Gates: NFR exempt — verification feature; test isolation validation sufficient
+- Feature-ST: 6 test cases (4 FUNC + 2 BNDRY), all PASS
+- Inline Check: PASS (P2: all modules testable, T2: 635 tests found, D3: 3-layer architecture verified)
+- Git: pending commit
 
 ---
 

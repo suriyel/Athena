@@ -736,7 +736,7 @@
       "title": "Module independence (NFR-003)",
       "description": "Verify collection, processing, and query modules can be tested in isolation with their own test suites.",
       "priority": "low",
-      "status": "failing",
+      "status": "passing",
       "verification_steps": [
         "Given the adapters module, when running 'npx vitest run src/adapters/', then adapter tests execute independently without requiring the MCP server or pipeline",
         "Given the services module, when running 'npx vitest run src/services/', then service tests execute with mocked repositories",
@@ -748,7 +748,10 @@
         8,
         12,
         15
-      ]
+      ],
+      "st_case_path": "docs/test-cases/feature-36-module-independence.md",
+      "st_case_count": 6,
+      "report_path": "docs/report/feature-36-module-independence-report.md"
     },
     {
       "id": 37,
