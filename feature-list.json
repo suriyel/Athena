@@ -759,14 +759,17 @@
       "title": "Data source extensibility (NFR-002)",
       "description": "Verify that a new data source can be added with only configuration changes (new adapter class + source_configs row), no changes to pipeline or query code.",
       "priority": "low",
-      "status": "failing",
+      "status": "passing",
       "verification_steps": [
         "Given a new TestAdapter implementing SourceAdapter interface, when registered in SourceAdapterRegistry and a source_configs row is added with enabled=true, then PipelineService.runDaily() picks it up and processes its output through the full pipeline without any changes to PipelineService or QueryService code"
       ],
       "dependencies": [
         8,
         12
-      ]
+      ],
+      "st_case_path": "docs/test-cases/feature-37-data-source-extensibility.md",
+      "st_case_count": 6,
+      "report_path": "docs/report/feature-37-data-source-extensibility-report.md"
     }
   ]
 }
