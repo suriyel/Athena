@@ -40,6 +40,8 @@
 - Feature #33: Health check endpoint (NFR-005) — GET /health returns JSON with overall status ('ok'/'degraded'), per-component status (db/embedding), and uptime; always returns HTTP 200 so container probes distinguish alive-but-degraded from dead
 - Feature #34: Docker deployment (CON-007) — Multi-stage Dockerfile optimizes image size (excludes src/, devDeps from runtime); docker-compose.yml orchestrates app + PostgreSQL with healthcheck and volume persistence; .dockerignore excludes unnecessary files while preserving package-lock.json
 - Feature #35: Structured JSON logging (NFR-004) — All system components (MCP server, query service, pipeline, adapters, repositories) output JSON-formatted structured logs via pino with required fields (timestamp, level, msg); zero console.log usage in production code; supports configurable LOG_LEVEL for debugging and monitoring
+- Feature #36: Module independence (NFR-003) — Verified that all three architectural layers (MCP Server, Business, Data) can be tested in isolation with their own test suites; adapters: 324 tests, services: 170 tests, server: 78 tests, repositories: 63 tests all pass independently with mocked dependencies
+- Feature #37: Data source extensibility (NFR-002) — Verified that new data sources can be added with only (1) a new adapter class implementing SourceAdapter interface and (2) a source_configs database row; no changes to PipelineService or QueryService code required
 
 ### Changed
 - (none yet)
