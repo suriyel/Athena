@@ -1,5 +1,23 @@
 # Release Notes — Athena
 
+## [1.0.0] - 2026-04-07
+
+### System Testing Complete
+- **ST Verdict**: Go ✓
+- **Test Coverage**: 1,676 tests run, 1,674 passed (99.88%)
+- **Line Coverage**: 91.83% (threshold: 90%)
+- **Branch Coverage**: 94.62% (threshold: 80%)
+- **Features**: 37/37 passing
+- **ST Report**: docs/plans/2026-04-06-st-report.md
+
+### Usage Examples
+- 5 scenario-based examples added to `examples/scenarios/`:
+  - 01-mcp-client-quickstart.ts — MCP client setup and tool calls
+  - 02-semantic-search-deep-dive.ts — Advanced search with pagination
+  - 03-trending-analysis.ts — GitHub trending with growth patterns
+  - 04-news-and-model-updates.ts — News monitoring with filters
+  - 05-custom-data-source-integration.ts — Custom adapter integration
+
 ## [Unreleased]
 
 ### Added

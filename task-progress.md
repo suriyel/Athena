@@ -12,7 +12,8 @@ Progress: 37/37 · Last: ST Complete (2026-04-06) · Next: Ready for release!
 - **Defects**: 2 Minor (both deferred)
 - **ST Plan**: docs/plans/2026-04-06-st-plan.md
 - **ST Report**: docs/plans/2026-04-06-st-report.md
-- **Services**: PostgreSQL running (athena-db-1)
+- **Examples**: PASS — 5 scenarios, 5 examples generated, 27/37 features covered
+- **Release**: 1.0.0 ready
 
 ---
 
