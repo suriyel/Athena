@@ -470,6 +470,93 @@ sequenceDiagram
 - API key is stored in `DASHSCOPE_API_KEY` environment variable
 - Rate limiting: built-in 100ms delay between API calls in batch mode
 
+### 4.5 Feature: AI-Powered Browser Adapter (FR-011)
+
+<!-- Wave 2: Added 2026-04-07 — AI + Browser Automation for robust content extraction -->
+
+#### 4.5.1 Overview
+
+The AIBrowserAdapter provides a more robust alternative to CSS selector-based adapters for sites with dynamic JavaScript rendering or unstable HTML structures. It uses Playwright for browser automation (Chromium) and MiniMax AI API for semantic content extraction.
+
+#### 4.5.2 Class Diagram
+
+```mermaid
+classDiagram
+    class SourceAdapter {
+        <<interface>>
+        +name: string
+        +type: SourceType
+        +fetch(config: SourceConfig): Promise~RawItem[]~
+    }
+
+    class AIBrowserAdapter {
+        -apiKey: string
+        -browser: Browser
+        +name: string
+        +type: SourceType
+        +fetch(config: SourceConfig): Promise~RawItem[]~
+        -extractContent(page: Page): Promise~string~
+        -extractWithAI(content: string, baseUrl: string): Promise~ExtractedArticle[]~
+        -callMiniMaxAPI(messages: MiniMaxMessage[]): Promise~string~
+        -parseAIResponse(response: string, baseUrl: string): ExtractedArticle[]
+        +close(): Promise~void~
+    }
+
+    SourceAdapter <|.. AIBrowserAdapter
+```
+
+#### 4.5.3 Sequence Diagram — AI Browser Extraction
+
+```mermaid
+sequenceDiagram
+    participant PS as PipelineService
+    participant AIB as AIBrowserAdapter
+    participant PW as Playwright/Chromium
+    participant MM as MiniMax API
+
+    PS->>AIB: fetch(config)
+    AIB->>PW: launch chromium --headless
+    AIB->>PW: goto(url, waitUntil: networkidle)
+    PW-->>AIB: page loaded
+    AIB->>PW: extractContent(page)
+    PW-->>AIB: text + link content
+
+    AIB->>MM: POST /v1/chat/completions (system + user prompt)
+    alt API Success
+        MM-->>AIB: JSON array of articles
+        AIB->>AIB: parseAIResponse()
+        AIB-->>PS: RawItem[]
+    else API Rate Limited
+        MM-->>AIB: 429 Too Many Requests
+        AIB->>AIB: retry with exponential backoff
+        AIB->>MM: retry request
+        MM-->>AIB: JSON response
+        AIB-->>PS: RawItem[]
+    else API Error
+        MM-->>AIB: error response
+        AIB-->>PS: throw error (handled by PipelineService retry)
+    end
+
+    AIB->>PW: close browser context
+```
+
+#### 4.5.4 Design Notes
+
+- **Browser automation**: Uses Playwright with Chromium in headless mode. Waits for `networkidle` to ensure JavaScript-rendered content is fully loaded.
+- **Content extraction**: Prioritizes semantic HTML elements (`<article>`, `[role="article"]`, list structures) and extracts both text and link information.
+- **AI extraction**: Sends extracted content to MiniMax API (`abab6.5s-chat` model) with a structured prompt that requests JSON output with article fields.
+- **Retry logic**: 3 retries with exponential backoff (1s, 4s, 16s) for API rate limits and transient errors.
+- **URL resolution**: Relative URLs in AI-extracted content are resolved to absolute form using the base URL.
+- **Configuration**: Config in `source_configs.config` (JSONB): `{ url, waitForSelector?, waitForTimeout? }`
+- **Environment**: Requires `MINIMAX_API_KEY` environment variable.
+
+#### 4.5.5 Integration Surface
+
+| Provides | Requires | Contract ID |
+|----------|----------|-------------|
+| `RawItem[]` with title, url, content, metadata | SourceConfig with `url` | §6.2 ADAPTER-001 |
+| `name: string` for registry | MINIMAX_API_KEY env var | §6.2 ADAPTER-002 |
+
 ## 5. Data Model
 
 ```mermaid
@@ -632,6 +719,7 @@ erDiagram
 | Chinese AI News (aiera, almosthuman, qbitai) | HTTPS/HTML | None | 1 req/sec per site | IFR-005 |
 | Model Vendor Blogs | HTTPS/HTML or RSS | None | 1 req/sec per site | IFR-006 |
 | Tongyi DashScope | HTTPS/JSON | DASHSCOPE_API_KEY | Per-plan limits | IFR-007 |
+| MiniMax AI API | HTTPS/JSON | MINIMAX_API_KEY | Per-plan limits | IFR-009 |
 
 ## 7. UI/UX Approach
 
@@ -650,6 +738,7 @@ erDiagram
 | node-cron | ^3.0.3 | Cron-based task scheduling | ISC | Node.js >= 6 |
 | cheerio | ^1.0.0 | HTML parsing and extraction | MIT | Node.js >= 18 |
 | undici | ^7.9.0 | HTTP client for web scraping | MIT | Node.js >= 18 (also bundled with Node 20) |
+| playwright | ^1.51.0 | Browser automation for AI adapter | Apache-2.0 | Node.js >= 18; Chromium browser binary |
 | pino | ^9.7.0 | JSON structured logging | MIT | Node.js >= 18 |
 | zod | ^3.25.0 | Schema validation for MCP tools | MIT | No runtime deps |
 | dotenv | ^16.5.0 | Environment variable loading | BSD-2-Clause | No runtime deps |
@@ -821,6 +910,7 @@ volumes:
 | P2 | AnthropicBlogAdapter | P1-SourceAdapter | M4 | Model vendor blog |
 | P2 | GoogleAIBlogAdapter | P1-SourceAdapter | M4 | Model vendor blog |
 | P2 | MetaAIBlogAdapter | P1-SourceAdapter | M4 | Model vendor blog |
+| P2 | AIBrowserAdapter (FR-011) | P1-SourceAdapter | M4 | AI-powered content extraction for dynamic sites |
 | P2 | Star time-series (FR-002a) | P1-GitHubAdapter | M4 | Trending growth calculation |
 | P2 | Trending classification (FR-002b) | P1-GitHubAdapter | M4 | Topic-based classification |
 | P3 | /health endpoint (NFR-005) | P0 | M4 | Operational monitoring |
@@ -868,6 +958,7 @@ graph LR
     SAI --> NEWS[News Adapters x4<br/>P2]
     SAI --> CNAI[Chinese AI Adapters x3<br/>P2]
     SAI --> BLOG[Model Blog Adapters x4<br/>P2]
+    SAI --> AIBR[AIBrowserAdapter<br/>P2]
 
     GHA --> STAR[Star Time-Series<br/>P2]
     GHT --> CAT[Trending Classification<br/>P2]

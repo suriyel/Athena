@@ -9,6 +9,7 @@ export { AlmostHumanAdapter } from './almosthuman-adapter.js';
 export { QbitaiAdapter } from './qbitai-adapter.js';
 export { OpenAIBlogAdapter } from './openai-blog-adapter.js';
 export { GitHubApiAdapter } from './github-api-adapter.js';
+export { AIBrowserAdapter } from './ai-browser-adapter.js';
 export type {
   SourceAdapter,
   RawItem,

@@ -221,6 +221,19 @@ graph LR
 - Given the query embedding is generated, when search executes, then results are returned in descending order of cosine similarity
 - Given the embedding service is unavailable for query embedding, then the system returns an error response indicating "embedding service unavailable"
 
+### FR-011: AI-Powered Browser Adapter
+
+<!-- Wave 2: Added 2026-04-07 — AI + Browser Automation for robust content extraction -->
+
+**Priority**: Should
+**EARS**: When a data source requires JavaScript rendering or has unstable HTML structure, the system shall use an AI-powered browser adapter that renders pages via Playwright and extracts article data via MiniMax AI API.
+**Acceptance Criteria**:
+- Given a source_config with `adapter_type='ai-browser'`, when PipelineService runs, then AIBrowserAdapter fetches the page using Playwright with `waitUntil: 'networkidle'`
+- Given a rendered page with article content, when AIBrowserAdapter processes it, then MiniMax API returns structured JSON with title, url, summary, date, source fields
+- Given MiniMax API returns rate limit error (429), when AIBrowserAdapter retries, then it uses exponential backoff (1s, 4s, 16s) up to 3 retries
+- Given MiniMax API is unavailable after retries, when AIBrowserAdapter fails, then it throws an error handled by PipelineService retry policy
+- Given relative URLs in extracted content, when AIBrowserAdapter parses AI response, then URLs are resolved to absolute form using the base URL
+
 ---
 
 ### 4.1 Process Flows
@@ -356,6 +369,7 @@ flowchart TD
 | IFR-006 | Model Vendor Blogs (OpenAI, Anthropic, Google, Meta) | Outbound | HTTPS (HTML scraping / RSS) | HTML/XML → parsed JSON |
 | IFR-007 | Alibaba Tongyi DashScope API | Outbound | REST/HTTPS | JSON (embedding request/response) |
 | IFR-008 | PostgreSQL + pgvector | Internal | PostgreSQL wire protocol | SQL + vector operations |
+| IFR-009 | MiniMax AI API | Outbound | REST/HTTPS | JSON (chat completion for content extraction) |
 
 ---
 
@@ -401,6 +415,7 @@ flowchart TD
 | FR-008 | All data normalized to unified schema with base + metadata + source-specific fields |
 | FR-009 | Embeddings generated via Tongyi API; pending entries retried next run |
 | FR-010 | Cosine similarity search returns ordered results; error on API unavailability |
+| FR-011 | AI Browser Adapter renders JS pages with Playwright; extracts articles via MiniMax API; retries on rate limit |
 | NFR-001 | Deduplication accuracy ≥ 95% on sampled review |
 | NFR-002 | New data source addable with config-only changes |
 | NFR-003 | Modules independently testable |
@@ -425,6 +440,7 @@ flowchart TD
 | FR-008 | Consistent data format across sources | Unit test per source adapter normalization |
 | FR-009 | Enable semantic search capability | Integration test with Tongyi API mock |
 | FR-010 | Core search engine for FR-001 | Integration test with pgvector |
+| FR-011 | Robust content extraction for dynamic sites | Integration test with Playwright + MiniMax API mock |
 | NFR-001 | Data quality for Agent consumption | Periodic manual review |
 | NFR-002 | Future data source expansion | Configuration-only addition test |
 | NFR-003 | Independent development and testing | Module isolation test |
