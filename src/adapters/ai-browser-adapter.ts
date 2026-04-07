@@ -2,7 +2,7 @@ import { chromium, type Browser, type Page } from 'playwright';
 import type { SourceAdapter, SourceConfig, RawItem, SourceType } from './types.js';
 
 const MINIMAX_API_BASE = 'https://api.minimax.chat';
-const MINIMAX_MODEL = 'MiniMax-M2';
+const MINIMAX_MODEL = 'MiniMax-M2.7';
 const MAX_CONTENT_LENGTH = 30000; // Characters to avoid token limits
 const MAX_RETRIES = 3;
 const RETRY_DELAY = 500;
@@ -72,11 +72,22 @@ export class AIBrowserAdapter implements SourceAdapter {
   private apiKey: string;
   private browser: Browser | null = null;
 
+  /**
+   * Creates a new AIBrowserAdapter instance.
+   * @param apiKey - The MiniMax API key for AI-powered content extraction
+   * @param configName - The name identifier for this adapter instance
+   */
   constructor(apiKey: string, configName: string = 'ai-browser') {
     this.apiKey = apiKey;
     this.name = configName;
   }
 
+  /**
+   * Fetches content from a URL and extracts structured article data using AI.
+   * @param config - The source configuration containing URL and wait settings
+   * @returns Promise resolving to an array of extracted raw items
+   * @throws Error if URL is not configured or extraction fails
+   */
   async fetch(config: SourceConfig): Promise<RawItem[]> {
     const cfg = config.config as Record<string, unknown> | null;
     const adapterConfig: AIAdapterConfig = {
@@ -157,6 +168,12 @@ export class AIBrowserAdapter implements SourceAdapter {
     }
   }
 
+  /**
+   * Extracts text content from a page, prioritizing article-like structures.
+   * Scrolls the page to trigger lazy-loaded content.
+   * @param page - The Playwright page instance
+   * @returns Promise resolving to extracted text content
+   */
   private async extractContent(page: Page): Promise<string> {
     // Scroll the page to trigger lazy loading of content
     await page.evaluate(async () => {
@@ -226,6 +243,13 @@ export class AIBrowserAdapter implements SourceAdapter {
     return content;
   }
 
+  /**
+   * Uses AI to extract article information from page content.
+   * @param content - The page content to analyze
+   * @param baseUrl - The base URL for resolving relative URLs
+   * @returns Promise resolving to an array of extracted articles
+   * @throws Error if AI extraction fails after retries
+   */
   private async extractWithAI(content: string, baseUrl: string): Promise<ExtractedArticle[]> {
     const messages: MiniMaxMessage[] = [
       { role: 'system', content: SYSTEM_PROMPT },
@@ -248,6 +272,12 @@ export class AIBrowserAdapter implements SourceAdapter {
     throw lastError || new Error('AI extraction failed after retries');
   }
 
+  /**
+   * Calls the MiniMax API with the provided messages.
+   * @param messages - The conversation messages to send
+   * @returns Promise resolving to the AI response content
+   * @throws Error if the API call fails or returns an error
+   */
   private async callMiniMaxAPI(messages: MiniMaxMessage[]): Promise<string> {
     const response = await fetch(`${MINIMAX_API_BASE}/v1/chat/completions`, {
       method: 'POST',
@@ -281,6 +311,13 @@ export class AIBrowserAdapter implements SourceAdapter {
     return data.choices[0].message.content;
   }
 
+  /**
+   * Parses the AI response and extracts article data.
+   * @param response - The raw AI response string
+   * @param baseUrl - The base URL for resolving relative URLs
+   * @returns Array of extracted articles
+   * @throws Error if the response cannot be parsed as JSON
+   */
   private parseAIResponse(response: string, baseUrl: string): ExtractedArticle[] {
     // Try to extract JSON from the response
     let jsonStr = response.trim();
@@ -308,6 +345,12 @@ export class AIBrowserAdapter implements SourceAdapter {
     }
   }
 
+  /**
+   * Resolves a potentially relative URL against a base URL.
+   * @param url - The URL to resolve (may be relative)
+   * @param baseUrl - The base URL to resolve against
+   * @returns The absolute URL
+   */
   private resolveUrl(url: string, baseUrl: string): string {
     if (url.startsWith('http://') || url.startsWith('https://')) {
       return url;
@@ -320,10 +363,125 @@ export class AIBrowserAdapter implements SourceAdapter {
     }
   }
 
+  /**
+   * Sleeps for the specified number of milliseconds.
+   * @param ms - The number of milliseconds to sleep
+   * @returns Promise that resolves after the delay
+   */
   private sleep(ms: number): Promise<void> {
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
 
+  /**
+   * Performs flexible AI-powered extraction from a URL with an arbitrary goal.
+   * The AI interprets the page content based on the provided goal description.
+   * @param goal - Description of what to extract (e.g., 'extract all product names and prices')
+   * @param url - The URL to scrape
+   * @param waitForSelector - Optional CSS selector to wait for before extraction
+   * @returns Promise resolving to extracted data as an array of objects
+   * @throws Error if browser navigation or AI extraction fails
+   */
+  async extractWithGoal(goal: string, url: string, waitForSelector?: string): Promise<Record<string, unknown>[]> {
+    let page: Page | null = null;
+    try {
+      // Launch browser if not already running
+      if (!this.browser) {
+        this.browser = await chromium.launch({
+          headless: true,
+          executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || '/usr/bin/chromium-browser',
+          args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
+        });
+      }
+
+      const context = await this.browser.newContext({
+        userAgent: 'Mozilla/5.0 (compatible; Athena/1.0)',
+      });
+      page = await context.newPage();
+
+      // Navigate and wait for network idle
+      await page.goto(url, {
+        waitUntil: 'networkidle',
+        timeout: 30000,
+      });
+
+      // Handle wait strategies
+      if (waitForSelector) {
+        await page.waitForSelector(waitForSelector, { timeout: 10000 });
+      } else {
+        // Default wait for SPA pages to fully render
+        try {
+          await page.waitForFunction(
+            () => document.readyState === 'complete',
+            { timeout: 10000 }
+          );
+        } catch {
+          await page.waitForTimeout(5000);
+        }
+      }
+
+      // Extract content
+      const content = await this.extractContent(page);
+      console.log(`[AI-Browser] extractWithGoal: content length ${content.length} chars`);
+
+      // Use AI to extract based on goal
+      const goalPrompt = `You are a data extraction assistant. The user wants to: ${goal}
+
+Given the page content below, extract the requested information and return it as a valid JSON array of objects.
+Each object should contain the relevant fields based on the extraction goal.
+If no data matches the goal, return an empty array [].
+
+Output ONLY valid JSON, no markdown or explanations.
+
+Page content:
+${content}
+
+JSON array:`;
+
+      const messages: MiniMaxMessage[] = [
+        { role: 'user', content: goalPrompt },
+      ];
+
+      const response = await this.callMiniMaxAPI(messages);
+      return this.parseGoalResponse(response);
+    } finally {
+      if (page) {
+        await page.context().close();
+      }
+    }
+  }
+
+  /**
+   * Parses the AI response for goal-based extraction.
+   * @param response - The raw AI response string
+   * @returns Parsed array of extracted objects
+   */
+  private parseGoalResponse(response: string): Record<string, unknown>[] {
+    let jsonStr = response.trim();
+
+    // Remove markdown code blocks if present
+    if (jsonStr.startsWith('```')) {
+      const lines = jsonStr.split('\n');
+      jsonStr = lines.slice(1, -1).join('\n');
+    }
+
+    // Try to find JSON array in the response
+    const arrayMatch = jsonStr.match(/\[[\s\S]*\]/);
+    if (arrayMatch) {
+      jsonStr = arrayMatch[0];
+    }
+
+    try {
+      return JSON.parse(jsonStr) as Record<string, unknown>[];
+    } catch {
+      console.warn('[AI-Browser] Failed to parse goal response as JSON, returning empty array');
+      return [];
+    }
+  }
+
+  /**
+   * Closes the browser instance and releases resources.
+   * @returns Promise that resolves when the browser is closed
+   */
   async close(): Promise<void> {
     if (this.browser) {
       await this.browser.close();

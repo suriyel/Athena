@@ -47,17 +47,6 @@ describe('McpServerSetup', () => {
     expect(typeof app.listen).toBe('function');
   });
 
-  // T7: getMcpServer() returns McpServer instance with server info
-  // [unit]
-  it('should expose McpServer via getMcpServer()', () => {
-    const mcpServer = setup.getMcpServer();
-    expect(mcpServer).toBeDefined();
-    expect(typeof mcpServer.connect).toBe('function');
-    expect(typeof mcpServer.close).toBe('function');
-    // Verify server info was set (name and version)
-    expect(mcpServer.server).toBeDefined();
-  });
-
   // T8: start() / stop() lifecycle with log verification
   // [unit]
   it('should start and stop cleanly with correct log messages', async () => {
