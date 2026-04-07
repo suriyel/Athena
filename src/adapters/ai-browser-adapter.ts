@@ -2,10 +2,10 @@ import { chromium, type Browser, type Page } from 'playwright';
 import type { SourceAdapter, SourceConfig, RawItem, SourceType } from './types.js';
 
 const MINIMAX_API_BASE = 'https://api.minimax.chat';
-const MINIMAX_MODEL = 'abab6.5s-chat';
+const MINIMAX_MODEL = 'MiniMax-M2';
 const MAX_CONTENT_LENGTH = 30000; // Characters to avoid token limits
 const MAX_RETRIES = 3;
-const RETRY_DELAY = 1000;
+const RETRY_DELAY = 500;
 
 interface AIAdapterConfig {
   url: string;
@@ -117,13 +117,29 @@ export class AIBrowserAdapter implements SourceAdapter {
         await page.waitForSelector(adapterConfig.waitForSelector, { timeout: 10000 });
       } else if (adapterConfig.waitForTimeout) {
         await page.waitForTimeout(adapterConfig.waitForTimeout);
+      } else {
+        // Default wait for SPA pages to fully render - wait for common article container patterns
+        try {
+          await page.waitForFunction(
+            () => {
+              const articleContainers = document.querySelectorAll('article, .article-item, .post-item, [class*="article"], [class*="post"]');
+              return articleContainers.length > 0;
+            },
+            { timeout: 10000 }
+          );
+        } catch {
+          // Fallback to time-based wait
+          await page.waitForTimeout(8000);
+        }
       }
 
       // Extract content - focus on article/list structures
       const content = await this.extractContent(page);
+      console.log(`[AI-Browser] Extracted content length: ${content.length} chars`);
 
       // Send to MiniMax API for extraction
       const articles = await this.extractWithAI(content, adapterConfig.url);
+      console.log(`[AI-Browser] Extracted ${articles.length} articles from AI`);
 
       return articles.map((article) => ({
         title: article.title,
@@ -142,48 +158,65 @@ export class AIBrowserAdapter implements SourceAdapter {
   }
 
   private async extractContent(page: Page): Promise<string> {
+    // Scroll the page to trigger lazy loading of content
+    await page.evaluate(async () => {
+      const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+      for (let i = 0; i < 5; i++) {
+        window.scrollBy(0, 500);
+        await delay(500);
+      }
+      window.scrollTo(0, 0);
+    });
+
     // Try to find article list content semantically
     const content = await page.evaluate((): string => {
-      // Priority: article tags, list structures, main content areas
+      // Collect all article-like elements
+      const collected: string[] = [];
+
+      // Get all links with their text (useful for AI to understand page structure)
+      const allLinks = Array.from(document.querySelectorAll('a[href]'))
+        .slice(0, 100)
+        .map(a => ({
+          text: a.textContent?.trim() || '',
+          href: a.getAttribute('href') || '',
+        }))
+        .filter(l => l.text && l.href && l.text.length > 5);
+
+      if (allLinks.length > 0) {
+        collected.push('LINKS FOUND ON PAGE:\n' + allLinks.map(l => `${l.text} -> ${l.href}`).join('\n'));
+      }
+
+      // Priority selectors for news sites
       const selectors = [
         'article',
         '[role="article"]',
         '.article-list',
         '.news-list',
         '.post-list',
+        '.entry-list',
         'main',
         '#content',
         '#main',
-        'body',
+        '.main-content',
+        '.container',
       ];
 
       for (const selector of selectors) {
         const elements = document.querySelectorAll(selector);
         if (elements.length > 0) {
-          // Extract text content with structure hints
-          const parts: string[] = [];
           elements.forEach((el: Element) => {
             const text = el.textContent?.trim();
-            if (text && text.length > 100) {
-              // Also capture link URLs for better extraction
-              const links = el.querySelectorAll('a[href]');
-              const linkInfo: string[] = [];
-              links.forEach((link: Element) => {
-                const href = link.getAttribute('href');
-                const linkText = link.textContent?.trim();
-                if (href && linkText) {
-                  linkInfo.push(`[${linkText}](${href})`);
-                }
-              });
-              parts.push(text + '\n' + linkInfo.slice(0, 50).join('\n'));
+            if (text && text.length > 50) {
+              collected.push(text.slice(0, 5000));
             }
           });
-          if (parts.length > 0) {
-            return parts.join('\n\n---\n\n');
-          }
         }
       }
-      return document.body?.textContent || '';
+
+      if (collected.length > 0) {
+        return collected.join('\n\n=== SECTION ===\n\n');
+      }
+      return document.body?.textContent?.trim() || '';
     });
 
     // Truncate if too long
@@ -199,17 +232,16 @@ export class AIBrowserAdapter implements SourceAdapter {
       { role: 'user', content: buildUserPrompt(content, baseUrl) },
     ];
 
-    const lastError: Error | null = null;
+    let lastError: Error | null = null;
     for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
       try {
         const response = await this.callMiniMaxAPI(messages);
         return this.parseAIResponse(response, baseUrl);
       } catch (error) {
-        const err = error as Error;
+        lastError = error as Error;
         if (attempt < MAX_RETRIES - 1) {
           await this.sleep(RETRY_DELAY * (attempt + 1));
         }
-        throw err;
       }
     }
 
@@ -295,7 +327,7 @@ export class AIBrowserAdapter implements SourceAdapter {
   async close(): Promise<void> {
     if (this.browser) {
       await this.browser.close();
-      this.browser = null;
     }
+    this.browser = null;
   }
 }
