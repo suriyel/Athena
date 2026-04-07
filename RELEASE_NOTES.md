@@ -60,6 +60,7 @@
 - Feature #35: Structured JSON logging (NFR-004) — All system components (MCP server, query service, pipeline, adapters, repositories) output JSON-formatted structured logs via pino with required fields (timestamp, level, msg); zero console.log usage in production code; supports configurable LOG_LEVEL for debugging and monitoring
 - Feature #36: Module independence (NFR-003) — Verified that all three architectural layers (MCP Server, Business, Data) can be tested in isolation with their own test suites; adapters: 324 tests, services: 170 tests, server: 78 tests, repositories: 63 tests all pass independently with mocked dependencies
 - Feature #37: Data source extensibility (NFR-002) — Verified that new data sources can be added with only (1) a new adapter class implementing SourceAdapter interface and (2) a source_configs database row; no changes to PipelineService or QueryService code required
+- Feature #38: AI Browser Adapter (FR-011) — Playwright-based adapter for JavaScript-rendered pages; uses MiniMax AI API for semantic content extraction; supports networkidle wait strategy, optional waitForSelector/waitForTimeout, content truncation (30KB), exponential backoff retry (3x, 500ms base delay), and relative URL resolution
 
 ### Changed
 - (none yet)

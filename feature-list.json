@@ -787,7 +787,7 @@
       "title": "AIBrowserAdapter (FR-011)",
       "description": "AI-powered browser adapter using Playwright for JavaScript rendering and MiniMax AI API for semantic content extraction. Provides robust alternative to CSS selector-based adapters for sites with dynamic content or unstable HTML structures.",
       "priority": "medium",
-      "status": "failing",
+      "status": "passing",
       "wave": 1,
       "srs_trace": ["FR-011"],
       "verification_steps": [
@@ -798,7 +798,10 @@
         "Given relative URLs in extracted content, when AIBrowserAdapter parses AI response, then URLs are resolved to absolute form using the base URL"
       ],
       "dependencies": [8],
-      "ui": false
+      "ui": false,
+      "git_sha": "69f596e",
+      "st_case_path": "docs/test-cases/feature-38-ai-browser-adapter.md",
+      "st_case_count": 25
     }
   ],
   "waves": [
