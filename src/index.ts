@@ -27,10 +27,15 @@ import { EmbeddingService } from './services/embedding-service.js';
 import { UrlDeduplicationService } from './services/url-dedup-service.js';
 import { SemanticDeduplicationService } from './services/semantic-dedup-service.js';
 import { CronScheduler } from './services/cron-scheduler.js';
+import { QueryService } from './services/query-service.js';
+import { createProxyFetch } from './utils/proxy-fetch.js';
 
 const PORT = parseInt(process.env.PORT ?? '3000', 10);
 const CRON_SCHEDULE = process.env.CRON_SCHEDULE ?? '0 2 * * *';
 const SEMANTIC_THRESHOLD = 0.95;
+
+// Create proxy-aware fetch (reads HTTPS_PROXY / HTTP_PROXY from environment)
+const proxyFetch = createProxyFetch();
 
 async function main(): Promise<void> {
   logger.info('Athena MCP Server — starting...');
@@ -50,16 +55,16 @@ async function main(): Promise<void> {
 
   // Initialize adapter registry and register all adapters
   const adapterRegistry = new SourceAdapterRegistry(sourceConfigRepo, logger);
-  adapterRegistry.register(new GitHubTrendingAdapter());
-  adapterRegistry.register(new HackerNewsAdapter());
-  adapterRegistry.register(new TechCrunchAdapter());
-  adapterRegistry.register(new TheVergeAdapter());
-  adapterRegistry.register(new ArsAdapter());
-  adapterRegistry.register(new AieraAdapter());
-  adapterRegistry.register(new AlmostHumanAdapter());
-  adapterRegistry.register(new QbitaiAdapter());
-  adapterRegistry.register(new OpenAIBlogAdapter());
-  adapterRegistry.register(new GitHubApiAdapter());
+  adapterRegistry.register(new GitHubTrendingAdapter(proxyFetch));
+  adapterRegistry.register(new HackerNewsAdapter(proxyFetch));
+  adapterRegistry.register(new TechCrunchAdapter(proxyFetch));
+  adapterRegistry.register(new TheVergeAdapter(proxyFetch));
+  adapterRegistry.register(new ArsAdapter(proxyFetch));
+  adapterRegistry.register(new AieraAdapter(proxyFetch));
+  adapterRegistry.register(new AlmostHumanAdapter(proxyFetch));
+  adapterRegistry.register(new QbitaiAdapter(proxyFetch));
+  adapterRegistry.register(new OpenAIBlogAdapter(proxyFetch));
+  adapterRegistry.register(new GitHubApiAdapter(proxyFetch, logger));
 
   // Initialize AI Browser adapter with MiniMax API key
   const minimaxApiKey = process.env.MINIMAX_API_KEY ?? '';
@@ -97,6 +102,9 @@ async function main(): Promise<void> {
     trendingRepo,
   });
 
+  // Initialize query service
+  const queryService = new QueryService(contentRepo, embeddingService, trendingRepo);
+
   // Initialize health checker
   const healthChecker = new HealthChecker(pool, logger);
 
@@ -104,6 +112,8 @@ async function main(): Promise<void> {
   const mcpServer = new McpServerSetup({
     port: PORT,
     healthChecker,
+    queryService,
+    adapterRegistry,
   });
 
   await mcpServer.start();

@@ -35,4 +35,19 @@ export class SourceAdapterRegistry {
 
     return results;
   }
+
+  /**
+   * Returns all valid source names from registered adapters.
+   */
+  getValidSources(): string[] {
+    return Array.from(this.adapters.values()).map((a) => a.name);
+  }
+
+  /**
+   * Returns all unique valid type names from registered adapters.
+   */
+  getValidTypes(): string[] {
+    const types = Array.from(this.adapters.values()).map((a) => a.type);
+    return [...new Set(types)];
+  }
 }

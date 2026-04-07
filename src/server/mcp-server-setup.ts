@@ -2,12 +2,21 @@ import { randomUUID } from 'node:crypto';
 import type { Server } from 'node:http';
 import pg from 'pg';
 import express from 'express';
+import { z } from 'zod';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
 import type { Express, Request, Response } from 'express';
 import { logger } from '../logger/index.js';
 import { HealthChecker } from './health-checker.js';
+import type { QueryService } from '../services/query-service.js';
+import type { SourceAdapterRegistry } from '../adapters/source-adapter-registry.js';
+import {
+  createGetNewsHandler,
+  createGetTrendingHandler,
+  type GetNewsParams,
+  type GetTrendingParams,
+} from './mcp-tools.js';
 
 interface McpSession {
   server: McpServer;
@@ -17,6 +26,8 @@ interface McpSession {
 export interface McpServerSetupConfig {
   port: number;
   healthChecker?: HealthChecker;
+  queryService: QueryService;
+  adapterRegistry: SourceAdapterRegistry;
 }
 
 export class McpServerSetup {
@@ -25,10 +36,14 @@ export class McpServerSetup {
   private httpServer: Server | null = null;
   private port: number;
   private healthChecker: HealthChecker;
+  private queryService: QueryService;
+  private adapterRegistry: SourceAdapterRegistry;
 
   constructor(config: McpServerSetupConfig) {
     this.port = config.port;
     this.sessions = new Map();
+    this.queryService = config.queryService;
+    this.adapterRegistry = config.adapterRegistry;
 
     // Use plain Express app instead of createMcpExpressApp()
     this.app = express();
@@ -43,10 +58,67 @@ export class McpServerSetup {
   }
 
   private createMcpServer(): McpServer {
-    return new McpServer(
+    const server = new McpServer(
       { name: 'athena', version: '1.0.0' },
       { capabilities: { tools: {} } },
     );
+
+    // Get valid sources and types from adapter registry
+    const validSources = this.adapterRegistry.getValidSources();
+    const validTypes = this.adapterRegistry.getValidTypes();
+
+    // Create handlers
+    const getNewsHandler = createGetNewsHandler(this.queryService, validSources, validTypes);
+    const getTrendingHandler = createGetTrendingHandler(this.queryService);
+
+    // Register get_news tool
+    server.registerTool(
+      'get_news',
+      {
+        title: 'Get News',
+        description: 'Query news articles with optional filtering by type and source.',
+        inputSchema: z.object({
+          type: z.string().optional().describe('Filter by content type (e.g., news, model_vendor, github)'),
+          source: z.string().optional().describe(`Filter by source name. Valid sources: ${validSources.join(', ')}`),
+          limit: z.number().optional().describe('Maximum number of results (default: 10)'),
+          offset: z.number().optional().describe('Offset for pagination (default: 0)'),
+        }),
+      },
+      async (args) => {
+        return getNewsHandler(args as GetNewsParams);
+      },
+    );
+
+    // Register get_trending tool
+    server.registerTool(
+      'get_trending',
+      {
+        title: 'Get Trending',
+        description: 'Query GitHub trending repositories.',
+        inputSchema: z.object({
+          limit: z.number().optional().describe('Maximum number of results (default: 10)'),
+          offset: z.number().optional().describe('Offset for pagination (default: 0)'),
+        }),
+      },
+      async (args) => {
+        return getTrendingHandler(args as GetTrendingParams);
+      },
+    );
+
+    // Register ping tool
+    server.registerTool(
+      'ping',
+      {
+        title: 'Ping',
+        description: 'Health check — returns pong if the server is alive.',
+        inputSchema: z.object({}),
+      },
+      async () => {
+        return { content: [{ type: 'text', text: 'pong' }] };
+      },
+    );
+
+    return server;
   }
 
   private setupRoutes(): void {
