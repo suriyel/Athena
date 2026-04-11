@@ -234,6 +234,19 @@ graph LR
 - Given MiniMax API is unavailable after retries, when AIBrowserAdapter fails, then it throws an error handled by PipelineService retry policy
 - Given relative URLs in extracted content, when AIBrowserAdapter parses AI response, then URLs are resolved to absolute form using the base URL
 
+### FR-012: Default Source Configuration Seeding
+
+<!-- Wave 2: Added 2026-04-11 — Default source_configs seeding with env-based config validation -->
+
+**Priority**: Should
+**EARS**: When the system administrator runs the database seed command (`npm run db:seed`), the system shall insert default configurations for all 11 built-in adapters into the `source_configs` table, setting `enabled=true` for adapters whose required environment variables are present and `enabled=false` with a warning log for those whose required environment variables are missing.
+**Acceptance Criteria**:
+- Given an empty `source_configs` table, when `npm run db:seed` is executed, then 11 records are inserted (github, github-api, hackernews, techcrunch, theverge, ars, aiera, almosthuman, qbitai, openai, ai-browser)
+- Given GITHUB_TOKEN is set and MINIMAX_API_KEY is not set, when `npm run db:seed` is executed, then github-api has `enabled=true` and ai-browser has `enabled=false` with a warning log
+- Given existing `source_configs` records, when `npm run db:seed` is re-executed, then the script is idempotent (upsert behavior, no duplicates)
+- Given all required environment variables are present, when `npm run db:seed` is executed, then all 11 adapters have `enabled=true`
+- Given seeded source_configs with at least one enabled adapter, when the Athena backend is running and a pipeline run is triggered, then at least one source fetch succeeds (`sourcesSuccess >= 1`)
+
 ---
 
 ### 4.1 Process Flows
@@ -416,6 +429,7 @@ flowchart TD
 | FR-009 | Embeddings generated via Tongyi API; pending entries retried next run |
 | FR-010 | Cosine similarity search returns ordered results; error on API unavailability |
 | FR-011 | AI Browser Adapter renders JS pages with Playwright; extracts articles via MiniMax API; retries on rate limit |
+| FR-012 | Seed script inserts 11 default adapter configs; env-var validation controls enabled status; idempotent upsert |
 | NFR-001 | Deduplication accuracy ≥ 95% on sampled review |
 | NFR-002 | New data source addable with config-only changes |
 | NFR-003 | Modules independently testable |
@@ -441,6 +455,7 @@ flowchart TD
 | FR-009 | Enable semantic search capability | Integration test with Tongyi API mock |
 | FR-010 | Core search engine for FR-001 | Integration test with pgvector |
 | FR-011 | Robust content extraction for dynamic sites | Integration test with Playwright + MiniMax API mock |
+| FR-012 | Operational bootstrap for default data sources | Integration test: seed → verify source_configs rows + enabled status |
 | NFR-001 | Data quality for Agent consumption | Periodic manual review |
 | NFR-002 | Future data source expansion | Configuration-only addition test |
 | NFR-003 | Independent development and testing | Module isolation test |
