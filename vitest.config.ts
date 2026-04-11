@@ -27,8 +27,8 @@ export default defineConfig({
         'src/crawl/**',
         // Module isolation verification scripts
         'src/module-isolation/**',
-        // Database seed script
-        'src/db/seed.ts',
+        // Database seed CLI entry point — thin glue, no testable logic
+        'src/db/seed-cli.ts',
       ],
       thresholds: {
         lines: 90,

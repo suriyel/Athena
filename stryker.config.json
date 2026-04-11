@@ -9,7 +9,7 @@
     "!src/**/types.ts",
     "!src/crawl/**",
     "!src/module-isolation/**",
-    "!src/db/seed.ts"
+    "!src/db/seed-cli.ts"
   ],
   "testRunner": "vitest",
   "reporters": ["clear-text", "html", "json"],
