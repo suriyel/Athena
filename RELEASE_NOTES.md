@@ -1,5 +1,12 @@
 # Release Notes — Athena
 
+## [Unreleased]
+
+### Added
+- **FR-012**: Default source config seeding — `npm run db:seed` inserts configurations for all 11 built-in adapters into `source_configs` table with env-var validation (FR-012)
+  - Adapters requiring API keys (github-api, ai-browser) are disabled with warning if key is missing
+  - Idempotent upsert behavior for re-runs
+
 ## [1.0.0] - 2026-04-07
 
 ### System Testing Complete

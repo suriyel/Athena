@@ -1,7 +1,18 @@
 # Task Progress — Athena
 
 ## Current State
-Progress: 38/38 · Last: Feature #38 AIBrowserAdapter (2026-04-07) · Next: All features passing
+Progress: 38/39 active features passing · Last: Increment Wave 2 (2026-04-11) · Next: Feature #39 Default Source Config Seeding
+
+---
+
+## Session — Increment Wave 2 (2026-04-11)
+- **Date**: 2026-04-11
+- **Phase**: Increment
+- **Scope**: Default source config seeding with env-based validation for all 11 built-in adapters
+- **Changes**: Added 1 feature (#39 Default Source Config Seeding)
+- **Documents updated**: SRS (FR-012), Design (§4.6, §10, §11.2)
+- **New requirements**: FR-012 (Default Source Configuration Seeding with env validation)
+- **Status**: Feature #39 failing, ready for Worker cycle
 
 ---
 
