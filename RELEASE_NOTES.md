@@ -2,16 +2,18 @@
 
 ## [2.0.0] - 2026-04-12
 
-### System Testing Complete (v2)
+### System Testing Complete (v3 — re-verification)
 - **ST Verdict**: Go ✓
-- **Test Coverage**: 943 tests run, 943 passed (99.88% excl. skipped)
+- **Test Coverage**: 982 tests run, 982 passed (99.99% excl. 11 skipped)
 - **Line Coverage**: 96.74% (threshold: 90%)
-- **Branch Coverage**: 95.73% (threshold: 80%)
-- **Mutation Score**: 81.18% (threshold: 80%)
+- **Branch Coverage**: 95.75% (threshold: 80%)
+- **Mutation Score**: 82.21% (threshold: 80%)
 - **Features**: 39/39 passing
 - **ST Report**: docs/plans/2026-04-12-st-report.md
-- **Cross-Feature Integration**: 12 tests across 6 boundaries with real DB
-- **Defects**: 3 Minor (1 fixed, 2 documented/deferred)
+- **Cross-Feature Integration**: 15 tests across 6 boundaries with real DB + 3 smoke tests
+- **Full-Pipeline Smoke**: 3 tests (crawl→store→query, semantic search, trending)
+- **E2E Live Server**: 8 scenarios verified against running MCP server
+- **Defects**: 4 Minor (0 Critical/Major — 2 spec divergences, 1 deferred, 1 documented)
 
 ### Added
 - **FR-011**: AI-Powered Browser Adapter (Wave 1) — Playwright-based adapter with MiniMax AI API for semantic content extraction from JavaScript-rendered pages
