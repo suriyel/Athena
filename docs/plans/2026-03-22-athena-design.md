@@ -557,6 +557,92 @@ sequenceDiagram
 | `RawItem[]` with title, url, content, metadata | SourceConfig with `url` | §6.2 ADAPTER-001 |
 | `name: string` for registry | MINIMAX_API_KEY env var | §6.2 ADAPTER-002 |
 
+### 4.6 Feature: Default Source Configuration Seeding (FR-012)
+
+<!-- Wave 2: Added 2026-04-11 — Default source_configs seeding with env-based config validation -->
+
+#### 4.6.1 Overview
+
+A database seed script that inserts default enabled configurations for all 11 built-in adapters into the `source_configs` table. Adapters that require API keys check for corresponding environment variables; if missing, the adapter is registered with `enabled=false` and a warning is logged.
+
+#### 4.6.2 Class Diagram
+
+```mermaid
+classDiagram
+    class SeedRunner {
+        -db: DrizzleInstance
+        -logger: Logger
+        +run(): Promise~void~
+        -getAdapterDefaults(): AdapterDefault[]
+        -resolveEnabled(adapter: AdapterDefault): boolean
+        -upsertConfig(adapter: AdapterDefault): Promise~void~
+    }
+
+    class AdapterDefault {
+        +name: string
+        +type: SourceType
+        +config: Record~string, unknown~
+        +requiredEnvVars: string[]
+    }
+
+    SeedRunner --> AdapterDefault : iterates
+```
+
+#### 4.6.3 Sequence Diagram — Seed Execution
+
+```mermaid
+sequenceDiagram
+    participant CLI as npm run db:seed
+    participant SR as SeedRunner
+    participant ENV as Environment
+    participant DB as PostgreSQL
+
+    CLI->>SR: run()
+    SR->>SR: getAdapterDefaults() → 11 adapters
+    loop For each adapter
+        SR->>ENV: check requiredEnvVars
+        alt All required env vars present
+            SR->>DB: UPSERT source_config (enabled=true)
+        else Missing env var
+            SR->>SR: log warning: "adapter X disabled, missing Y"
+            SR->>DB: UPSERT source_config (enabled=false)
+        end
+    end
+    SR->>SR: log summary: "Seeded N adapters (M enabled, K disabled)"
+    SR-->>CLI: done
+```
+
+#### 4.6.4 Adapter Default Configuration Table
+
+| name | type | requiredEnvVars | config |
+|------|------|----------------|--------|
+| github | github | [] | `{}` |
+| github-api | github | ["GITHUB_TOKEN"] | `{}` |
+| hackernews | hackernews | [] | `{}` |
+| techcrunch | techcrunch | [] | `{}` |
+| theverge | theverge | [] | `{}` |
+| ars | ars | [] | `{}` |
+| aiera | aiera | [] | `{}` |
+| almosthuman | almosthuman | [] | `{}` |
+| qbitai | qbitai | [] | `{}` |
+| openai | openai | [] | `{}` |
+| ai-browser | ai-browser | ["MINIMAX_API_KEY"] | `{}` |
+
+#### 4.6.5 Design Notes
+
+- **Idempotent**: Uses UPSERT (INSERT ... ON CONFLICT DO UPDATE) to allow re-running without duplicates
+- **Config validation**: Checks `process.env` for each adapter's `requiredEnvVars` before setting `enabled`
+- **Logging**: Uses pino to log which adapters are enabled/disabled and why
+- **npm script**: Registered as `db:seed` in package.json scripts
+- **Docker integration**: docker-compose can call `npm run db:seed` as part of startup sequence
+
+#### 4.6.6 Integration Surface
+
+| Provides | Requires | Contract ID |
+|----------|----------|-------------|
+| 11 `source_configs` rows | DATABASE_URL env var | §6.2 ADAPTER-001 |
+| Config validation warnings | pino logger | N/A |
+
 ## 5. Data Model
 
 ```mermaid
@@ -860,7 +946,8 @@ volumes:
 |----------|----------|---------|-------------|
 | DATABASE_URL | Yes | — | PostgreSQL connection string |
 | DASHSCOPE_API_KEY | Yes | — | Alibaba Tongyi DashScope API key |
-| GITHUB_TOKEN | No | — | GitHub PAT for higher API rate limits |
+| GITHUB_TOKEN | No | — | GitHub PAT for GitHubApiAdapter; seed disables adapter if missing |
+| MINIMAX_API_KEY | No | — | MiniMax AI API key for AIBrowserAdapter; seed disables adapter if missing |
 | CRON_SCHEDULE | No | `0 2 * * *` | Daily crawl schedule (cron syntax) |
 | PORT | No | `3000` | HTTP server port |
 | LOG_LEVEL | No | `info` | Pino log level |
@@ -915,6 +1002,7 @@ volumes:
 | P2 | Trending classification (FR-002b) | P1-GitHubAdapter | M4 | Topic-based classification |
 | P3 | /health endpoint (NFR-005) | P0 | M4 | Operational monitoring |
 | P3 | Docker + docker-compose (CON-007) | All above | M4 | Deployment packaging |
+| P3 | Default Source Config Seeding (FR-012) | #2, #3, #4 | M4 | Seed script for default adapter configs with env validation |
 
 ### 11.3 Dependency Chain
 
