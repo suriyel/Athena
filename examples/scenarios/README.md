@@ -19,6 +19,8 @@ Usage examples for external developers and AI Code Agents. These demonstrate rea
 | 3 | Trending Analysis | [03-trending-analysis.ts](03-trending-analysis.ts) | `npx tsx examples/scenarios/03-trending-analysis.ts` |
 | 4 | News and Model Updates Monitoring | [04-news-and-model-updates.ts](04-news-and-model-updates.ts) | `npx tsx examples/scenarios/04-news-and-model-updates.ts` |
 | 5 | Custom Data Source Integration | [05-custom-data-source-integration.ts](05-custom-data-source-integration.ts) | `npx tsx examples/scenarios/05-custom-data-source-integration.ts` |
+| 6 | Seed and Discover — Bootstrap to Search | [06-seed-and-discover.ts](06-seed-and-discover.ts) | `npx tsx examples/scenarios/06-seed-and-discover.ts` |
+| 7 | AI Browser — Intelligent Content Extraction | [07-ai-browser-intelligent-extraction.ts](07-ai-browser-intelligent-extraction.ts) | `npx tsx examples/scenarios/07-ai-browser-intelligent-extraction.ts` |
 
 ---
 

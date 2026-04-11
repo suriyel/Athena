@@ -33,6 +33,8 @@ Runnable examples demonstrating completed features. Each example corresponds to 
 | 26 | QbitaiAdapter | `26-qbitai-adapter.ts` | `npx tsx examples/26-qbitai-adapter.ts` |
 | 27 | OpenAIBlogAdapter | `27-openai-blog-adapter.ts` | `npx tsx examples/27-openai-blog-adapter.ts` |
 | 28 | AnthropicBlogAdapter | `28-anthropic-blog-adapter.ts` | `npx tsx examples/28-anthropic-blog-adapter.ts` |
+| 38 | AIBrowserAdapter (Playwright + MiniMax AI) | `38-ai-browser-adapter.ts` | `npx tsx examples/38-ai-browser-adapter.ts` |
+| 39 | Default Source Config Seeding (SeedRunner) | `39-default-source-config-seeding.ts` | `npx tsx examples/39-default-source-config-seeding.ts` |
 
 ---
 

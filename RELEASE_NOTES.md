@@ -1,11 +1,37 @@
 # Release Notes — Athena
 
-## [Unreleased]
+## [2.0.0] - 2026-04-12
+
+### System Testing Complete (v2)
+- **ST Verdict**: Go ✓
+- **Test Coverage**: 943 tests run, 943 passed (99.88% excl. skipped)
+- **Line Coverage**: 96.74% (threshold: 90%)
+- **Branch Coverage**: 95.73% (threshold: 80%)
+- **Mutation Score**: 81.18% (threshold: 80%)
+- **Features**: 39/39 passing
+- **ST Report**: docs/plans/2026-04-12-st-report.md
+- **Cross-Feature Integration**: 12 tests across 6 boundaries with real DB
+- **Defects**: 3 Minor (1 fixed, 2 documented/deferred)
 
 ### Added
-- **FR-012**: Default source config seeding — `npm run db:seed` inserts configurations for all 11 built-in adapters into `source_configs` table with env-var validation (FR-012)
+- **FR-011**: AI-Powered Browser Adapter (Wave 1) — Playwright-based adapter with MiniMax AI API for semantic content extraction from JavaScript-rendered pages
+  - networkidle wait strategy, exponential backoff retry (3x), relative URL resolution
+- **FR-012**: Default source config seeding (Wave 2) — `npm run db:seed` inserts configurations for all 11 built-in adapters into `source_configs` table with env-var validation
   - Adapters requiring API keys (github-api, ai-browser) are disabled with warning if key is missing
   - Idempotent upsert behavior for re-runs
+
+### Usage Examples
+- 7 scenario-based examples in `examples/scenarios/`:
+  - 01-mcp-client-quickstart.ts — MCP client setup and tool calls
+  - 02-semantic-search-deep-dive.ts — Advanced search with pagination
+  - 03-trending-analysis.ts — GitHub trending with growth patterns
+  - 04-news-and-model-updates.ts — News monitoring with filters
+  - 05-custom-data-source-integration.ts — Custom adapter integration
+  - 06-seed-and-discover.ts — Full bootstrap: seed → verify → query
+  - 07-ai-browser-intelligent-extraction.ts — AI browser extraction scenarios
+
+### Fixed
+- Fixed `seed-cli.ts` to use `logger.error` instead of `console.error` (NFR-004 compliance)
 
 ## [1.0.0] - 2026-04-07
 
