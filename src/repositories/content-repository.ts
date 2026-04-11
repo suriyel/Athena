@@ -1,6 +1,7 @@
 import { eq, desc, sql, and, isNotNull, inArray, asc } from 'drizzle-orm';
 import { contents } from '../db/schema.js';
 import type { DrizzleInstance } from '../db/connection.js';
+import { getPool } from '../db/connection.js';
 
 export interface ContentItem {
   id: string;
@@ -15,6 +16,7 @@ export interface ContentItem {
   language: string | null;
   summary: string | null;
   sourceSpecific: unknown;
+  collectedAt: Date;
   embedding: number[] | null;
   embeddingStatus: string | null;
   createdAt: Date;
@@ -37,6 +39,7 @@ export interface InsertContent {
   language?: string | null;
   summary?: string | null;
   sourceSpecific?: unknown;
+  collectedAt?: Date;
   embedding?: number[] | null;
   embeddingStatus?: string | null;
 }
@@ -51,26 +54,78 @@ export class ContentRepository {
   }
 
   async insert(item: InsertContent): Promise<ContentItem> {
-    const [inserted] = await this.db
-      .insert(contents)
-      .values({
-        title: item.title,
-        url: item.url,
-        source: item.source,
-        content: item.content,
-        date: item.date,
-        category: item.category ?? null,
-        tags: item.tags ?? [],
-        author: item.author ?? null,
-        language: item.language ?? null,
-        summary: item.summary ?? null,
-        sourceSpecific: item.sourceSpecific ?? null,
-        embedding: item.embedding ?? null,
-        embeddingStatus: item.embeddingStatus ?? 'pending',
-      })
-      .returning();
+    // Use raw pg Pool for insert to ensure proper ::vector cast for embeddings.
+    // Drizzle ORM converts arrays to PostgreSQL ARRAY format {val1,val2} which pgvector rejects.
+    const pool = getPool();
 
-    return inserted as unknown as ContentItem;
+    const title = item.title;
+    const url = item.url;
+    const source = item.source;
+    const content = item.content;
+    const dateVal = item.date instanceof Date ? item.date.toISOString() : item.date;
+    const category = item.category ?? null;
+    const tags = item.tags ?? [];
+    const author = item.author ?? null;
+    const language = item.language ?? null;
+    const summary = item.summary ?? null;
+    const sourceSpecific = item.sourceSpecific ?? null;
+    const collectedAtVal = item.collectedAt ?? new Date();
+    const collectedAtIso = collectedAtVal instanceof Date ? collectedAtVal.toISOString() : collectedAtVal;
+    const embeddingValue = item.embedding;
+    const status = item.embeddingStatus ?? 'pending';
+
+    // Format tags as PostgreSQL array literal
+    const tagsLiteral = tags.length > 0
+      ? `{${tags.map(t => `"${t.replace(/"/g, '\\"')}"`).join(',')}}`
+      : '{}';
+
+    // Format source_specific as JSON string
+    const sourceSpecificLiteral = sourceSpecific !== null
+      ? JSON.stringify(sourceSpecific)
+      : null;
+
+    if (embeddingValue !== null && embeddingValue !== undefined) {
+      const vectorLiteral = `[${embeddingValue.join(',')}]`;
+      // Use raw SQL with ::vector cast for embedding
+      const result = await pool.query(
+        `INSERT INTO contents (
+          title, url, source, content, date, category, tags,
+          author, language, summary, source_specific, collected_at, embedding, embedding_status
+        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13::vector,$14)
+        RETURNING *`,
+        [
+          title, url, source, content, dateVal, category, tagsLiteral,
+          author, language, summary, sourceSpecificLiteral, collectedAtIso, vectorLiteral, status
+        ]
+      );
+      const inserted = result.rows[0];
+      if (!inserted) {
+        throw new Error('Insert failed: no row returned');
+      }
+      return inserted as unknown as ContentItem;
+    } else {
+      const [inserted] = await this.db
+        .insert(contents)
+        .values({
+          title: item.title,
+          url: item.url,
+          source: item.source,
+          content: item.content,
+          date: item.date,
+          category: item.category ?? null,
+          tags: item.tags ?? [],
+          author: item.author ?? null,
+          language: item.language ?? null,
+          summary: item.summary ?? null,
+          sourceSpecific: item.sourceSpecific ?? null,
+          collectedAt: collectedAtVal,
+          embedding: item.embedding ?? null,
+          embeddingStatus: item.embeddingStatus ?? 'pending',
+        })
+        .returning();
+
+      return inserted as unknown as ContentItem;
+    }
   }
 
   async findByUrl(url: string): Promise<ContentItem | null> {
@@ -92,9 +147,11 @@ export class ContentRepository {
     limit: number,
     offset: number
   ): Promise<ContentItemWithSimilarity[]> {
-    const vectorStr = `[${embedding.join(',')}]`;
-    const distanceExpr = sql`embedding <=> ${vectorStr}::vector`;
-    const similarityExpr = sql<number>`1 - (embedding <=> ${vectorStr}::vector)`;
+    // Build vector literal string for use in ORDER BY expression
+    // Use raw SQL to ensure proper vector literal syntax
+    const vectorLiteral = `[${embedding.join(',')}]`;
+    const similarityExpr = sql<number>`1 - (embedding <=> (${vectorLiteral})::vector)`;
+    const distanceExpr = sql`embedding <=> (${vectorLiteral})::vector`;
 
     const rows = await this.db
       .select({

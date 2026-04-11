@@ -55,6 +55,7 @@ export class PipelineService {
   private retryPolicy: RetryPolicy;
   private logger: pino.Logger;
   private trendingRepo: TrendingRepository;
+  private running = false;
 
   constructor(options: PipelineServiceOptions) {
     this.adapterRegistry = options.adapterRegistry;
@@ -72,7 +73,12 @@ export class PipelineService {
     );
   }
 
+  isRunning(): boolean {
+    return this.running;
+  }
+
   async runDaily(): Promise<PipelineRunSummary> {
+    this.running = true;
     const summary: PipelineRunSummary = {
       sourcesSuccess: 0,
       sourcesFailed: 0,
@@ -133,6 +139,7 @@ export class PipelineService {
     }
 
     this.logger.info(summary, 'Pipeline completed');
+    this.running = false;
     return summary;
   }
 
@@ -230,6 +237,7 @@ export class PipelineService {
       language: item.language,
       summary: item.summary,
       sourceSpecific: item.sourceSpecific,
+      collectedAt: new Date(),
     };
   }
 }

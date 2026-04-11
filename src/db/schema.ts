@@ -11,32 +11,11 @@ import {
   date,
   index,
   uniqueIndex,
+  vector,
 } from 'drizzle-orm/pg-core';
-import { customType } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 
-export const EMBEDDING_DIMENSION = 1536;
-
-// Custom pgvector type for Drizzle ORM
-const vector = customType<{
-  data: number[];
-  driverData: string;
-  config: { dimension: number };
-}>({
-  dataType(config) {
-    return `vector(${config?.dimension ?? EMBEDDING_DIMENSION})`;
-  },
-  fromDriver(value: string): number[] {
-    // Parse PostgreSQL vector string format: [1,2,3]
-    return value
-      .slice(1, -1)
-      .split(',')
-      .map(Number);
-  },
-  toDriver(value: number[]): string {
-    return `[${value.join(',')}]`;
-  },
-});
+export const EMBEDDING_DIMENSION = 1024;
 
 export const contents = pgTable(
   'contents',
@@ -57,7 +36,8 @@ export const contents = pgTable(
     language: varchar('language', { length: 10 }),
     summary: text('summary'),
     sourceSpecific: jsonb('source_specific'),
-    embedding: vector('embedding', { dimension: EMBEDDING_DIMENSION }),
+    collectedAt: timestamp('collected_at', { withTimezone: true }).defaultNow().notNull(),
+    embedding: vector('embedding', { dimensions: EMBEDDING_DIMENSION }),
     embeddingStatus: varchar('embedding_status', { length: 20 }).default(
       'pending'
     ),

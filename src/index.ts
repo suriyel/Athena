@@ -22,6 +22,7 @@ import {
 import { SourceConfigRepository } from './repositories/source-config-repository.js';
 import { ContentRepository } from './repositories/content-repository.js';
 import { TrendingRepository } from './repositories/trending-repository.js';
+import { PipelineRunRepository } from './repositories/pipeline-run-repository.js';
 import { PipelineService } from './services/pipeline-service.js';
 import { EmbeddingService } from './services/embedding-service.js';
 import { UrlDeduplicationService } from './services/url-dedup-service.js';
@@ -52,6 +53,7 @@ async function main(): Promise<void> {
   const sourceConfigRepo = new SourceConfigRepository(db);
   const contentRepo = new ContentRepository(db);
   const trendingRepo = new TrendingRepository(db);
+  const pipelineRunRepo = new PipelineRunRepository(db);
 
   // Initialize adapter registry and register all adapters
   const adapterRegistry = new SourceAdapterRegistry(sourceConfigRepo, logger);
@@ -108,12 +110,24 @@ async function main(): Promise<void> {
   // Initialize health checker
   const healthChecker = new HealthChecker(pool, logger);
 
+  // Set up cron scheduler for daily pipeline (constructed before MCP server, started after)
+  const cronScheduler = new CronScheduler(
+    CRON_SCHEDULE,
+    async () => {
+      await pipelineService.runDaily();
+    },
+    logger
+  );
+
   // Start MCP server
   const mcpServer = new McpServerSetup({
     port: PORT,
     healthChecker,
     queryService,
     adapterRegistry,
+    cronScheduler,
+    pipelineService,
+    pipelineRunRepository: pipelineRunRepo,
   });
 
   await mcpServer.start();
@@ -150,14 +164,7 @@ async function main(): Promise<void> {
     }
   });
 
-  // Set up cron scheduler for daily pipeline
-  const cronScheduler = new CronScheduler(
-    CRON_SCHEDULE,
-    async () => {
-      await pipelineService.runDaily();
-    },
-    logger
-  );
+  // Start cron scheduler
   cronScheduler.start();
   logger.info({ schedule: CRON_SCHEDULE }, 'Pipeline cron scheduled');
 

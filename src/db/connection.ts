@@ -24,6 +24,14 @@ export function getDb(connectionString?: string): DrizzleInstance {
   return instance;
 }
 
+export function getPool(): pg.Pool {
+  if (pool === null) {
+    // Ensure pool is initialized
+    getDb();
+  }
+  return pool!;
+}
+
 export async function closeDb(): Promise<void> {
   if (pool !== null) {
     await pool.end();

@@ -36,4 +36,22 @@ export class CronScheduler {
       this.job = null;
     }
   }
+
+  getSchedule(): string {
+    return this.schedule;
+  }
+
+  updateSchedule(newSchedule: string): void {
+    if (!cron.validate(newSchedule)) {
+      throw new Error(`Invalid cron expression: ${newSchedule}`);
+    }
+    this.stop();
+    this.schedule = newSchedule;
+    this.start();
+    this.logger.info({ schedule: newSchedule }, 'Cron schedule updated');
+  }
+
+  isRunning(): boolean {
+    return this.job !== null;
+  }
 }

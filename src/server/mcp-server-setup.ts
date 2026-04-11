@@ -10,12 +10,21 @@ import type { Express, Request, Response } from 'express';
 import { logger } from '../logger/index.js';
 import { HealthChecker } from './health-checker.js';
 import type { QueryService } from '../services/query-service.js';
+import type { PipelineService } from '../services/pipeline-service.js';
+import type { CronScheduler } from '../services/cron-scheduler.js';
 import type { SourceAdapterRegistry } from '../adapters/source-adapter-registry.js';
+import type { PipelineRunRepository } from '../repositories/pipeline-run-repository.js';
 import {
   createGetNewsHandler,
   createGetTrendingHandler,
+  createScheduleGetHandler,
+  createScheduleSetHandler,
+  createPipelineRunHandler,
+  createPipelineHistoryHandler,
   type GetNewsParams,
   type GetTrendingParams,
+  type ScheduleSetParams,
+  type PipelineHistoryParams,
 } from './mcp-tools.js';
 
 interface McpSession {
@@ -26,8 +35,11 @@ interface McpSession {
 export interface McpServerSetupConfig {
   port: number;
   healthChecker?: HealthChecker;
-  queryService: QueryService;
-  adapterRegistry: SourceAdapterRegistry;
+  queryService?: QueryService;
+  adapterRegistry?: SourceAdapterRegistry;
+  cronScheduler?: CronScheduler;
+  pipelineService?: PipelineService;
+  pipelineRunRepository?: PipelineRunRepository;
 }
 
 export class McpServerSetup {
@@ -36,14 +48,20 @@ export class McpServerSetup {
   private httpServer: Server | null = null;
   private port: number;
   private healthChecker: HealthChecker;
-  private queryService: QueryService;
-  private adapterRegistry: SourceAdapterRegistry;
+  private queryService?: QueryService;
+  private adapterRegistry?: SourceAdapterRegistry;
+  private cronScheduler?: CronScheduler;
+  private pipelineService?: PipelineService;
+  private pipelineRunRepository?: PipelineRunRepository;
 
   constructor(config: McpServerSetupConfig) {
     this.port = config.port;
     this.sessions = new Map();
     this.queryService = config.queryService;
     this.adapterRegistry = config.adapterRegistry;
+    this.cronScheduler = config.cronScheduler;
+    this.pipelineService = config.pipelineService;
+    this.pipelineRunRepository = config.pipelineRunRepository;
 
     // Use plain Express app instead of createMcpExpressApp()
     this.app = express();
@@ -63,47 +81,46 @@ export class McpServerSetup {
       { capabilities: { tools: {} } },
     );
 
-    // Get valid sources and types from adapter registry
-    const validSources = this.adapterRegistry.getValidSources();
-    const validTypes = this.adapterRegistry.getValidTypes();
+    // Register query tools if query service and adapter registry are available
+    if (this.queryService && this.adapterRegistry) {
+      const validSources = this.adapterRegistry.getValidSources();
+      const validTypes = this.adapterRegistry.getValidTypes();
 
-    // Create handlers
-    const getNewsHandler = createGetNewsHandler(this.queryService, validSources, validTypes);
-    const getTrendingHandler = createGetTrendingHandler(this.queryService);
+      const getNewsHandler = createGetNewsHandler(this.queryService, validSources, validTypes);
+      const getTrendingHandler = createGetTrendingHandler(this.queryService);
 
-    // Register get_news tool
-    server.registerTool(
-      'get_news',
-      {
-        title: 'Get News',
-        description: 'Query news articles with optional filtering by type and source.',
-        inputSchema: z.object({
-          type: z.string().optional().describe('Filter by content type (e.g., news, model_vendor, github)'),
-          source: z.string().optional().describe(`Filter by source name. Valid sources: ${validSources.join(', ')}`),
-          limit: z.number().optional().describe('Maximum number of results (default: 10)'),
-          offset: z.number().optional().describe('Offset for pagination (default: 0)'),
-        }),
-      },
-      async (args) => {
-        return getNewsHandler(args as GetNewsParams);
-      },
-    );
+      server.registerTool(
+        'get_news',
+        {
+          title: 'Get News',
+          description: 'Query news articles with optional filtering by type and source.',
+          inputSchema: z.object({
+            type: z.string().optional().describe('Filter by content type (e.g., news, model_vendor, github)'),
+            source: z.string().optional().describe(`Filter by source name. Valid sources: ${validSources.join(', ')}`),
+            limit: z.number().optional().describe('Maximum number of results (default: 10)'),
+            offset: z.number().optional().describe('Offset for pagination (default: 0)'),
+          }),
+        },
+        async (args) => {
+          return getNewsHandler(args as GetNewsParams);
+        },
+      );
 
-    // Register get_trending tool
-    server.registerTool(
-      'get_trending',
-      {
-        title: 'Get Trending',
-        description: 'Query GitHub trending repositories.',
-        inputSchema: z.object({
-          limit: z.number().optional().describe('Maximum number of results (default: 10)'),
-          offset: z.number().optional().describe('Offset for pagination (default: 0)'),
-        }),
-      },
-      async (args) => {
-        return getTrendingHandler(args as GetTrendingParams);
-      },
-    );
+      server.registerTool(
+        'get_trending',
+        {
+          title: 'Get Trending',
+          description: 'Query GitHub trending repositories.',
+          inputSchema: z.object({
+            limit: z.number().optional().describe('Maximum number of results (default: 10)'),
+            offset: z.number().optional().describe('Offset for pagination (default: 0)'),
+          }),
+        },
+        async (args) => {
+          return getTrendingHandler(args as GetTrendingParams);
+        },
+      );
+    }
 
     // Register ping tool
     server.registerTool(
@@ -117,6 +134,75 @@ export class McpServerSetup {
         return { content: [{ type: 'text', text: 'pong' }] };
       },
     );
+
+    // Register schedule tools if cron scheduler is available
+    if (this.cronScheduler) {
+      const scheduleGetHandler = createScheduleGetHandler(this.cronScheduler);
+      const scheduleSetHandler = createScheduleSetHandler(this.cronScheduler);
+
+      server.registerTool(
+        'schedule_get',
+        {
+          title: 'Get Schedule',
+          description: 'Get the current pipeline collection schedule (cron expression) and whether it is active.',
+          inputSchema: z.object({}),
+        },
+        async () => {
+          return scheduleGetHandler();
+        },
+      );
+
+      server.registerTool(
+        'schedule_set',
+        {
+          title: 'Set Schedule',
+          description: 'Update the pipeline collection schedule dynamically. Accepts a standard 5-field cron expression (e.g. "0 2 * * *" for 2 AM daily, "*/30 * * * *" for every 30 minutes).',
+          inputSchema: z.object({
+            schedule: z.string().describe('Cron expression (5-field, e.g. "0 2 * * *")'),
+          }),
+        },
+        async (args) => {
+          return scheduleSetHandler(args as ScheduleSetParams);
+        },
+      );
+    }
+
+    // Register pipeline tools if pipeline service is available
+    if (this.pipelineService) {
+      const pipelineRunHandler = createPipelineRunHandler(this.pipelineService);
+
+      server.registerTool(
+        'pipeline_run',
+        {
+          title: 'Run Pipeline',
+          description: 'Manually trigger a data collection pipeline run. Fails if a pipeline is already running.',
+          inputSchema: z.object({}),
+        },
+        async () => {
+          return pipelineRunHandler();
+        },
+      );
+    }
+
+    // Register pipeline history tool if repository is available
+    if (this.pipelineRunRepository) {
+      const pipelineHistoryHandler = createPipelineHistoryHandler(this.pipelineRunRepository);
+
+      server.registerTool(
+        'pipeline_history',
+        {
+          title: 'Pipeline History',
+          description: 'Query recent pipeline run history with pagination.',
+          inputSchema: z.object({
+            limit: z.number().optional().describe('Maximum number of results (default: 10)'),
+            offset: z.number().optional().describe('Offset for pagination (default: 0)'),
+          }),
+        },
+        async (args) => {
+          return pipelineHistoryHandler(args as PipelineHistoryParams);
+        },
+      );
+    }
 
     return server;
   }

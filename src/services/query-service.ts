@@ -39,6 +39,7 @@ export interface NewsItem {
   summary: string | null;
   date: Date;
   tags: string[];
+  collectedAt: Date;
 }
 
 export interface NewsResult {
@@ -134,6 +135,7 @@ export class QueryService {
       summary: row.summary,
       date: row.date,
       tags: row.tags ?? [],
+      collectedAt: row.collectedAt,
     }));
 
     return { items, total };

@@ -14,7 +14,8 @@
     "lint": "eslint src/",
     "db:push": "drizzle-kit push",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "db:seed": "tsx src/db/seed.ts"
   },
   "keywords": [
     "mcp",
@@ -31,11 +32,13 @@
     "dotenv": "^16.5.0",
     "drizzle-orm": "^0.44.0",
     "express": "^5.1.0",
+    "https-proxy-agent": "^9.0.0",
     "node-cron": "^3.0.3",
     "pg": "^8.16.0",
     "pgvector": "^0.2.0",
     "pino": "^9.7.0",
     "playwright": "^1.59.1",
+    "proxy-agent": "^8.0.1",
     "undici": "^7.9.0",
     "zod": "^3.25.0"
   },
