@@ -11,6 +11,6 @@ runner
     process.exit(0);
   })
   .catch((err) => {
-    console.error('Seed failed:', err);
+    logger.error({ err }, 'Seed failed');
     process.exit(1);
   });
