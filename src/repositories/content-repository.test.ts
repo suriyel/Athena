@@ -192,7 +192,7 @@ describe('ContentRepository', () => {
       const db = { select: selectFn } as unknown as DrizzleInstance;
       const repo = new ContentRepository(db);
 
-      const queryVector = new Array(1536).fill(0.1);
+      const queryVector = new Array(1024).fill(0.1);
       const results = await repo.semanticSearch(queryVector, 3, 0);
 
       expect(results).toHaveLength(3);
@@ -223,7 +223,7 @@ describe('ContentRepository', () => {
       const db = { select: selectFn } as unknown as DrizzleInstance;
       const repo = new ContentRepository(db);
 
-      const queryVector = new Array(1536).fill(0.1);
+      const queryVector = new Array(1024).fill(0.1);
       const results = await repo.semanticSearch(queryVector, 1, 0);
 
       expect(results).toHaveLength(1);
@@ -243,7 +243,7 @@ describe('ContentRepository', () => {
       const db = { select: selectFn } as unknown as DrizzleInstance;
       const repo = new ContentRepository(db);
 
-      const queryVector = new Array(1536).fill(0.1);
+      const queryVector = new Array(1024).fill(0.1);
       const results = await repo.semanticSearch(queryVector, 10, 99999);
 
       expect(results).toEqual([]);
@@ -265,7 +265,7 @@ describe('ContentRepository', () => {
       const db = { select: selectFn } as unknown as DrizzleInstance;
       const repo = new ContentRepository(db);
 
-      const queryVector = new Array(1536).fill(0.1);
+      const queryVector = new Array(1024).fill(0.1);
       const results = await repo.semanticSearch(queryVector, 1, 0);
 
       expect(results).toHaveLength(1);
@@ -436,6 +436,64 @@ describe('ContentRepository', () => {
     });
   });
 
+  describe('countNews', () => {
+    it('should count all news when no filters are provided', async () => {
+      // No conditions path (line 253): select count(*) from contents
+      const mockResult = [{ count: 15 }];
+      const fromFn = vi.fn().mockResolvedValue(mockResult);
+      const selectFn = vi.fn().mockReturnValue({ from: fromFn });
+
+      const db = { select: selectFn } as unknown as DrizzleInstance;
+      const repo = new ContentRepository(db);
+
+      const count = await repo.countNews(undefined, undefined);
+
+      expect(count).toBe(15);
+    });
+
+    it('should count news filtered by source', async () => {
+      const mockResult = [{ count: 5 }];
+      const whereFn = vi.fn().mockResolvedValue(mockResult);
+      const fromFn = vi.fn().mockReturnValue({ where: whereFn });
+      const selectFn = vi.fn().mockReturnValue({ from: fromFn });
+
+      const db = { select: selectFn } as unknown as DrizzleInstance;
+      const repo = new ContentRepository(db);
+
+      const count = await repo.countNews(undefined, 'hackernews');
+
+      expect(count).toBe(5);
+      expect(whereFn).toHaveBeenCalled();
+    });
+
+    it('should count model_updates type news', async () => {
+      const mockResult = [{ count: 3 }];
+      const whereFn = vi.fn().mockResolvedValue(mockResult);
+      const fromFn = vi.fn().mockReturnValue({ where: whereFn });
+      const selectFn = vi.fn().mockReturnValue({ from: fromFn });
+
+      const db = { select: selectFn } as unknown as DrizzleInstance;
+      const repo = new ContentRepository(db);
+
+      const count = await repo.countNews('model_updates', undefined);
+
+      expect(count).toBe(3);
+    });
+
+    it('should return 0 when no results found', async () => {
+      const mockResult = [];
+      const fromFn = vi.fn().mockResolvedValue(mockResult);
+      const selectFn = vi.fn().mockReturnValue({ from: fromFn });
+
+      const db = { select: selectFn } as unknown as DrizzleInstance;
+      const repo = new ContentRepository(db);
+
+      const count = await repo.countNews(undefined, undefined);
+
+      expect(count).toBe(0);
+    });
+  });
+
   describe('countByQuery', () => {
     // T8: happy path — counts items with embeddings
     it('should return count of items with non-null embeddings', async () => {
@@ -447,7 +505,7 @@ describe('ContentRepository', () => {
       const db = { select: selectFn } as unknown as DrizzleInstance;
       const repo = new ContentRepository(db);
 
-      const queryVector = new Array(1536).fill(0.1);
+      const queryVector = new Array(1024).fill(0.1);
       const count = await repo.countByQuery(queryVector);
 
       expect(count).toBe(3);
@@ -464,7 +522,7 @@ describe('ContentRepository', () => {
       const db = { select: selectFn } as unknown as DrizzleInstance;
       const repo = new ContentRepository(db);
 
-      const queryVector = new Array(1536).fill(0.1);
+      const queryVector = new Array(1024).fill(0.1);
       const count = await repo.countByQuery(queryVector);
 
       expect(count).toBe(0);
@@ -630,14 +688,14 @@ describe('ContentRepository', () => {
         language: 'en',
         summary: 'Full summary',
         sourceSpecific: { stars: 100 },
-        embedding: new Array(1536).fill(0.5),
-        embeddingStatus: 'completed',
+        // No embedding — goes through Drizzle ORM path (mocked db)
+        embeddingStatus: 'pending',
       };
 
       const expectedItem = makeContentItem({
         ...insertData,
         url: 'https://example.com/full',
-        embeddingStatus: 'completed',
+        embeddingStatus: 'pending',
       });
 
       const returningFn = vi.fn().mockResolvedValue([expectedItem]);
@@ -657,8 +715,7 @@ describe('ContentRepository', () => {
       expect(valuesArg.language).toBe('en');
       expect(valuesArg.summary).toBe('Full summary');
       expect(valuesArg.sourceSpecific).toEqual({ stars: 100 });
-      expect(valuesArg.embeddingStatus).toBe('completed');
-      expect(valuesArg.embedding).toHaveLength(1536);
+      expect(valuesArg.embeddingStatus).toBe('pending');
     });
   });
 
@@ -672,7 +729,7 @@ describe('ContentRepository', () => {
       const db = { select: selectFn } as unknown as DrizzleInstance;
       const repo = new ContentRepository(db);
 
-      const queryVector = new Array(1536).fill(0.1);
+      const queryVector = new Array(1024).fill(0.1);
       const count = await repo.countByQuery(queryVector);
 
       expect(count).toBe(0);

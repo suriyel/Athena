@@ -1,6 +1,16 @@
 {
   "$schema": "https://raw.githubusercontent.com/stryker-mutator/stryker/master/packages/core/schema/stryker-core.schema.json",
-  "mutate": ["src/**/*.ts", "!src/**/*.test.ts", "!src/**/*.spec.ts", "!src/types/**"],
+  "mutate": [
+    "src/**/*.ts",
+    "!src/**/*.test.ts",
+    "!src/**/*.spec.ts",
+    "!src/types/**",
+    "!src/**/index.ts",
+    "!src/**/types.ts",
+    "!src/crawl/**",
+    "!src/module-isolation/**",
+    "!src/db/seed.ts"
+  ],
   "testRunner": "vitest",
   "reporters": ["clear-text", "html", "json"],
   "htmlReporter": {

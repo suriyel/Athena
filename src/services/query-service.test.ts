@@ -282,10 +282,10 @@ describe('QueryService real DB integration', () => {
     const db = getDb(dbUrl);
     const contentRepo = new ContentRepository(db);
 
-    // 1536-dimensional embeddings (pgvector schema requires 1536 dims)
+    // 1024-dimensional embeddings (pgvector schema requires 1024 dims)
     // embedding1 and embedding2 are similar (high values at start), embedding3 is different
     const makeEmbedding = (seed: number[]): number[] => {
-      const emb = new Array(1536).fill(0);
+      const emb = new Array(1024).fill(0);
       for (let i = 0; i < seed.length; i++) emb[i] = seed[i];
       return emb;
     };

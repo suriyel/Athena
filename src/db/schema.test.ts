@@ -35,15 +35,15 @@ describe('DB Schema', () => {
   });
 
   // Test D2: EMBEDDING_DIMENSION constant
-  it('should export EMBEDDING_DIMENSION as 1536', () => {
-    expect(EMBEDDING_DIMENSION).toBe(1536);
+  it('should export EMBEDDING_DIMENSION as 1024', () => {
+    expect(EMBEDDING_DIMENSION).toBe(1024);
   });
 
   describe('contents table', () => {
     const config = getTableConfig(contents);
 
-    // Test A2: All 16 columns with correct SQL names
-    it('should have all 16 columns with correct SQL names', () => {
+    // Test A2: All 17 columns with correct SQL names
+    it('should have all 17 columns with correct SQL names', () => {
       expect(config.name).toBe('contents');
 
       const columnNames = config.columns.map((c) => c.name);
@@ -60,6 +60,7 @@ describe('DB Schema', () => {
         'language',
         'summary',
         'source_specific',
+        'collected_at',
         'embedding',
         'embedding_status',
         'created_at',
@@ -69,7 +70,7 @@ describe('DB Schema', () => {
       for (const col of expectedColumns) {
         expect(columnNames).toContain(col);
       }
-      expect(config.columns.length).toBe(16);
+      expect(config.columns.length).toBe(17);
     });
 
     // Test A3: url column has unique constraint
@@ -157,13 +158,12 @@ describe('DB Schema', () => {
     });
 
     // Verify embedding column dimension in SQL type
-    it('should have embedding column with vector(1536) SQL type', () => {
+    it('should have embedding column with vector(1024) dimensions', () => {
       const embCol = config.columns.find((c) => c.name === 'embedding');
       expect(embCol).toBeDefined();
-      expect(embCol!.dataType).toBe('custom');
-      expect(embCol!.sqlName).toBe('vector(1536)');
-      // Verify fieldConfig carries the dimension
-      expect((embCol as any).config.fieldConfig).toEqual({ dimension: 1536 });
+      expect(embCol!.dataType).toBe('array');
+      // Verify dimension in column config
+      expect((embCol as any).config.dimensions).toBe(1024);
     });
 
     // Verify id has UUID default

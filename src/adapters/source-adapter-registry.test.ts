@@ -187,6 +187,35 @@ describe('SourceAdapterRegistry', () => {
     });
   });
 
+  describe('getValidSources', () => {
+    it('should return names of all registered adapters', () => {
+      registry.register(makeAdapter({ name: 'hackernews', type: 'news' }));
+      registry.register(makeAdapter({ name: 'github', type: 'github' }));
+
+      const sources = registry.getValidSources();
+      expect(sources).toEqual(['hackernews', 'github']);
+    });
+
+    it('should return empty array when no adapters registered', () => {
+      expect(registry.getValidSources()).toEqual([]);
+    });
+  });
+
+  describe('getValidTypes', () => {
+    it('should return deduplicated type names', () => {
+      registry.register(makeAdapter({ name: 'hn', type: 'news' }));
+      registry.register(makeAdapter({ name: 'arstechnica', type: 'news' }));
+      registry.register(makeAdapter({ name: 'github', type: 'github' }));
+
+      const types = registry.getValidTypes();
+      expect(types).toEqual(['news', 'github']);
+    });
+
+    it('should return empty array when no adapters registered', () => {
+      expect(registry.getValidTypes()).toEqual([]);
+    });
+  });
+
   describe('SourceAdapter interface contract', () => {
     // Test A3: fetch returns RawItem[] with required fields
     it('should return RawItem[] with title, url, content, and metadata from fetch', async () => {

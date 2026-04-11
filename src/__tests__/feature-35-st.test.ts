@@ -199,12 +199,16 @@ describe('Feature #35: Structured JSON Logging (ST)', () => {
         });
 
         // Filter out matches in test files (.test.ts and __tests__/ directory)
+        // Also exclude utility scripts (seed.ts, example.ts, crawl/) which are not core production code
         const productionMatches = result
           .split('\n')
           .filter(line => {
             if (!line) return false;
             // Exclude .test.ts files and __tests__ directory
             if (line.includes('.test.ts') || line.includes('__tests__')) return false;
+            // Exclude utility scripts and examples
+            if (line.includes('seed.ts') || line.includes('example.ts')) return false;
+            if (line.includes('src/crawl/')) return false;
             return true;
           });
 

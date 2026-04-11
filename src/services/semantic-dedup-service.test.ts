@@ -205,7 +205,7 @@ describe('SemanticDeduplicationService', () => {
       await db.execute(sql`DELETE FROM contents WHERE url = ${testUrl}`);
 
       // Insert a content item with a known embedding
-      const baseEmbedding = new Array(1536).fill(0);
+      const baseEmbedding = new Array(1024).fill(0);
       baseEmbedding[0] = 1.0; // unit vector in first dimension
       await realRepo.insert({
         title: 'Semantic Dedup Test',
@@ -225,8 +225,8 @@ describe('SemanticDeduplicationService', () => {
       expect(sameResult.similarity).toBeGreaterThan(0.85);
 
       // Check with a very different embedding — should not be duplicate
-      const diffEmbedding = new Array(1536).fill(0);
-      diffEmbedding[1535] = 1.0; // unit vector in last dimension (orthogonal)
+      const diffEmbedding = new Array(1024).fill(0);
+      diffEmbedding[1023] = 1.0; // unit vector in last dimension (orthogonal)
       const diffResult = await realService.checkSemantic(diffEmbedding);
       expect(diffResult.isDuplicate).toBe(false);
 

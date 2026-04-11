@@ -653,6 +653,9 @@ describe('PipelineService integration', () => {
     const db = getDb();
     const logger = createLogger({ level: 'silent' });
 
+    // Clean up any stale pipeline_runs from previous test runs
+    await db.delete(pipelineRuns);
+
     // Create a PipelineService with real DB but mocked external services
     const mockRegistryReal = {
       getEnabledAdapters: vi.fn().mockResolvedValue([]),
@@ -723,7 +726,7 @@ describe('PipelineService integration', () => {
 
     const { getDb } = await import('../db/connection.js');
     const { pipelineRuns, contents } = await import('../db/schema.js');
-    const { eq } = await import('drizzle-orm');
+    const { eq, sql } = await import('drizzle-orm');
     const { ContentRepository } = await import('../repositories/content-repository.js');
     const { UrlDeduplicationService } = await import('./url-dedup-service.js');
     const { SemanticDeduplicationService } = await import('./semantic-dedup-service.js');
@@ -733,6 +736,11 @@ describe('PipelineService integration', () => {
 
     // Real repositories backed by real PostgreSQL
     const realContentRepo = new ContentRepository(db);
+
+    // Clean up stale data from prior runs
+    await db.delete(pipelineRuns);
+    // Clean up any old test content that might interfere with semantic dedup
+    await db.execute(sql`DELETE FROM contents WHERE url LIKE '%test-pipeline-integration%'`);
     const realUrlDedup = new UrlDeduplicationService(realContentRepo, logger);
     const realSemanticDedup = new SemanticDeduplicationService(realContentRepo, 0.85, logger);
 
@@ -770,10 +778,16 @@ describe('PipelineService integration', () => {
     } as any;
 
     // Mock embedding service (external DashScope API)
+    // Use a very unique embedding vector with high-entropy random values
+    // to avoid semantic dedup collision with existing DB data
+    const uniqueSeed = Date.now() + Math.random() * 100000;
     const fakeEmbedding = {
-      // Use a unique random-like embedding to avoid semantic dedup matching existing data
       generateEmbedding: vi.fn().mockResolvedValue(
-        Array.from({ length: 1536 }, (_, i) => Math.sin(i * 0.1 + Date.now() % 1000) * 0.5)
+        Array.from({ length: 1024 }, (_, i) => {
+          // Mix deterministic and random components for uniqueness
+          const val = Math.sin(i * 7.13 + uniqueSeed) * Math.cos(i * 3.71 + uniqueSeed);
+          return val;
+        })
       ),
       generateBatchEmbeddings: vi.fn(),
       isAvailable: vi.fn(),
@@ -807,7 +821,7 @@ describe('PipelineService integration', () => {
     expect(stored!.source).toBe('github');
     expect(stored!.embeddingStatus).toBe('completed');
     expect(stored!.embedding).not.toBeNull();
-    expect(stored!.embedding!.length).toBe(1536);
+    expect(stored!.embedding!.length).toBe(1024);
 
     // Verify pipeline_runs record
     const pipeRuns = await db.select().from(pipelineRuns).where(eq(pipelineRuns.status, 'completed'));
@@ -833,5 +847,131 @@ describe('PipelineService integration', () => {
     for (const run of allRuns.filter(r => r.itemsSkipped === 1)) {
       await db.delete(pipelineRuns).where(eq(pipelineRuns.id, run.id));
     }
+  });
+});
+
+describe('PipelineService — running guard', () => {
+  let mockRegistry: SourceAdapterRegistry;
+  let mockContentRepo: ContentRepository;
+  let mockEmbeddingService: EmbeddingService;
+  let mockUrlDedup: UrlDeduplicationService;
+  let mockSemanticDedup: SemanticDeduplicationService;
+  let logger: pino.Logger;
+  let mockDb: any;
+  let mockTrendingRepo: any;
+
+  beforeEach(() => {
+    logger = createLogger({ level: 'silent' });
+    vi.clearAllMocks();
+
+    mockRegistry = {
+      getEnabledAdapters: vi.fn().mockResolvedValue([]),
+      register: vi.fn(),
+    } as any;
+
+    mockContentRepo = {
+      insert: vi.fn(),
+      findByUrl: vi.fn(),
+      semanticSearch: vi.fn(),
+      findBySource: vi.fn(),
+      findNews: vi.fn(),
+      countByQuery: vi.fn(),
+    } as any;
+
+    mockEmbeddingService = {
+      generateEmbedding: vi.fn(),
+      generateBatchEmbeddings: vi.fn(),
+      isAvailable: vi.fn(),
+    } as any;
+
+    mockUrlDedup = {
+      checkDuplicate: vi.fn(),
+    } as any;
+
+    mockSemanticDedup = {
+      checkSemantic: vi.fn(),
+    } as any;
+
+    mockDb = {
+      insert: vi.fn().mockReturnValue({
+        values: vi.fn().mockReturnValue({
+          returning: vi.fn().mockResolvedValue([{ id: 1 }]),
+        }),
+      }),
+      update: vi.fn().mockReturnValue({
+        set: vi.fn().mockReturnValue({
+          where: vi.fn().mockResolvedValue(undefined),
+        }),
+      }),
+    };
+
+    mockTrendingRepo = {
+      recordStarCount: vi.fn().mockResolvedValue(undefined),
+      getGrowth: vi.fn(),
+      findTrending: vi.fn(),
+    };
+  });
+
+  it('should return false for isRunning before runDaily is called', () => {
+    const service = new PipelineService({
+      adapterRegistry: mockRegistry,
+      contentRepo: mockContentRepo,
+      embeddingService: mockEmbeddingService,
+      urlDedup: mockUrlDedup,
+      semanticDedup: mockSemanticDedup,
+      db: mockDb,
+      logger,
+      retryMaxRetries: 3,
+      retryBaseDelay: 1000,
+      trendingRepo: mockTrendingRepo,
+    });
+
+    expect(service.isRunning()).toBe(false);
+  });
+
+  it('should return false for isRunning after runDaily completes', async () => {
+    const service = new PipelineService({
+      adapterRegistry: mockRegistry,
+      contentRepo: mockContentRepo,
+      embeddingService: mockEmbeddingService,
+      urlDedup: mockUrlDedup,
+      semanticDedup: mockSemanticDedup,
+      db: mockDb,
+      logger,
+      retryMaxRetries: 3,
+      retryBaseDelay: 1000,
+      trendingRepo: mockTrendingRepo,
+    });
+
+    await service.runDaily();
+    expect(service.isRunning()).toBe(false);
+  });
+
+  it('should set isRunning to true during pipeline execution', async () => {
+    let runningDuringExecution = false;
+
+    // Make getEnabledAdapters slow so we can observe running state
+    vi.mocked(mockRegistry.getEnabledAdapters).mockImplementation(async () => {
+      runningDuringExecution = true;
+      return [];
+    });
+
+    const service = new PipelineService({
+      adapterRegistry: mockRegistry,
+      contentRepo: mockContentRepo,
+      embeddingService: mockEmbeddingService,
+      urlDedup: mockUrlDedup,
+      semanticDedup: mockSemanticDedup,
+      db: mockDb,
+      logger,
+      retryMaxRetries: 3,
+      retryBaseDelay: 1000,
+      trendingRepo: mockTrendingRepo,
+    });
+
+    await service.runDaily();
+
+    expect(runningDuringExecution).toBe(true);
+    expect(service.isRunning()).toBe(false);
   });
 });

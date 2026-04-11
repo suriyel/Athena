@@ -146,11 +146,9 @@ export class AIBrowserAdapter implements SourceAdapter {
 
       // Extract content - focus on article/list structures
       const content = await this.extractContent(page);
-      console.log(`[AI-Browser] Extracted content length: ${content.length} chars`);
 
       // Send to MiniMax API for extraction
       const articles = await this.extractWithAI(content, adapterConfig.url);
-      console.log(`[AI-Browser] Extracted ${articles.length} articles from AI`);
 
       return articles.map((article) => ({
         title: article.title,
@@ -421,7 +419,6 @@ export class AIBrowserAdapter implements SourceAdapter {
 
       // Extract content
       const content = await this.extractContent(page);
-      console.log(`[AI-Browser] extractWithGoal: content length ${content.length} chars`);
 
       // Use AI to extract based on goal
       const goalPrompt = `You are a data extraction assistant. The user wants to: ${goal}
@@ -473,7 +470,6 @@ JSON array:`;
     try {
       return JSON.parse(jsonStr) as Record<string, unknown>[];
     } catch {
-      console.warn('[AI-Browser] Failed to parse goal response as JSON, returning empty array');
       return [];
     }
   }

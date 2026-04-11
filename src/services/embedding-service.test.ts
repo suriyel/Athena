@@ -25,7 +25,7 @@ function makeLogger(): Logger {
   } as unknown as Logger;
 }
 
-function makeVector(dim: number = 1536): number[] {
+function makeVector(dim: number = 1024): number[] {
   return new Array(dim).fill(0.1);
 }
 
@@ -67,15 +67,15 @@ describe('EmbeddingService', () => {
   });
 
   describe('generateEmbedding', () => {
-    // T1: happy path — returns 1536-dim vector
-    it('should return a 1536-dimension vector for valid input', async () => {
-      const vec = makeVector(1536);
+    // T1: happy path — returns 1024-dim vector
+    it('should return a 1024-dimension vector for valid input', async () => {
+      const vec = makeVector(1024);
       globalThis.fetch = vi.fn().mockResolvedValue(makeOkResponse([vec]));
 
       const svc = new EmbeddingService({ apiKey: 'test-key', logger: makeLogger() });
       const result = await svc.generateEmbedding('Hello world');
 
-      expect(result).toHaveLength(1536);
+      expect(result).toHaveLength(1024);
       expect(result).toEqual(vec);
     });
 
@@ -120,7 +120,7 @@ describe('EmbeddingService', () => {
       const svc = new EmbeddingService({ apiKey: 'test-key', logger: makeLogger() });
       const result = await svc.generateEmbedding('a');
 
-      expect(result).toHaveLength(1536);
+      expect(result).toHaveLength(1024);
     });
 
     // T8: retry on 429 then success
@@ -254,9 +254,9 @@ describe('EmbeddingService', () => {
       const result = await svc.generateBatchEmbeddings(['a', 'b', 'c']);
 
       expect(result).toHaveLength(3);
-      expect(result[0]).toHaveLength(1536);
-      expect(result[1]).toHaveLength(1536);
-      expect(result[2]).toHaveLength(1536);
+      expect(result[0]).toHaveLength(1024);
+      expect(result[1]).toHaveLength(1024);
+      expect(result[2]).toHaveLength(1024);
     });
 
     // T5: exactly 25 texts = 1 API call
