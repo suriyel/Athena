@@ -809,7 +809,7 @@
       "title": "Default Source Config Seeding (FR-012)",
       "description": "Database seed script (src/db/seed.ts) that inserts default enabled configurations for all 11 built-in adapters into source_configs table. Adapters requiring API keys (github-api → GITHUB_TOKEN, ai-browser → MINIMAX_API_KEY) are disabled with a warning log if the key is missing. Idempotent upsert. npm run db:seed command.",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
       "wave": 2,
       "srs_trace": ["FR-012"],
       "verification_steps": [
@@ -820,7 +820,11 @@
         "Given seeded source_configs with at least one enabled adapter, when a pipeline run is triggered, then at least one source fetch succeeds (sourcesSuccess >= 1)"
       ],
       "dependencies": [2, 3, 4],
-      "ui": false
+      "ui": false,
+      "st_case_path": "docs/test-cases/feature-39-default-source-config-seeding.md",
+      "st_case_count": 9,
+      "git_sha": "023fd7d",
+      "report_path": "docs/report/feature-39-default-source-config-seeding-report.md"
     }
   ],
   "waves": [
