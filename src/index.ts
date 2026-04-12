@@ -29,6 +29,8 @@ import { UrlDeduplicationService } from './services/url-dedup-service.js';
 import { SemanticDeduplicationService } from './services/semantic-dedup-service.js';
 import { CronScheduler } from './services/cron-scheduler.js';
 import { QueryService } from './services/query-service.js';
+import { ResponseSizeLimiter } from './services/response-size-limiter.js';
+import { SummarizationService } from './services/summarization-service.js';
 import { createProxyFetch } from './utils/proxy-fetch.js';
 
 const PORT = parseInt(process.env.PORT ?? '3000', 10);
@@ -110,6 +112,10 @@ async function main(): Promise<void> {
   // Initialize health checker
   const healthChecker = new HealthChecker(pool, logger);
 
+  // Initialize response size limiter
+  const summarizationService = new SummarizationService(process.env.MINIMAX_API_KEY ?? '');
+  const responseSizeLimiter = ResponseSizeLimiter.fromEnv(summarizationService);
+
   // Set up cron scheduler for daily pipeline (constructed before MCP server, started after)
   const cronScheduler = new CronScheduler(
     CRON_SCHEDULE,
@@ -128,6 +134,7 @@ async function main(): Promise<void> {
     cronScheduler,
     pipelineService,
     pipelineRunRepository: pipelineRunRepo,
+    responseSizeLimiter,
   });
 
   await mcpServer.start();

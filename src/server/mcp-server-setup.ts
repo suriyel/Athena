@@ -14,6 +14,7 @@ import type { PipelineService } from '../services/pipeline-service.js';
 import type { CronScheduler } from '../services/cron-scheduler.js';
 import type { SourceAdapterRegistry } from '../adapters/source-adapter-registry.js';
 import type { PipelineRunRepository } from '../repositories/pipeline-run-repository.js';
+import type { ResponseSizeLimiter } from '../services/response-size-limiter.js';
 import {
   createGetNewsHandler,
   createGetTrendingHandler,
@@ -40,6 +41,7 @@ export interface McpServerSetupConfig {
   cronScheduler?: CronScheduler;
   pipelineService?: PipelineService;
   pipelineRunRepository?: PipelineRunRepository;
+  responseSizeLimiter?: ResponseSizeLimiter;
 }
 
 export class McpServerSetup {
@@ -53,6 +55,7 @@ export class McpServerSetup {
   private cronScheduler?: CronScheduler;
   private pipelineService?: PipelineService;
   private pipelineRunRepository?: PipelineRunRepository;
+  private responseSizeLimiter?: ResponseSizeLimiter;
 
   constructor(config: McpServerSetupConfig) {
     this.port = config.port;
@@ -62,6 +65,7 @@ export class McpServerSetup {
     this.cronScheduler = config.cronScheduler;
     this.pipelineService = config.pipelineService;
     this.pipelineRunRepository = config.pipelineRunRepository;
+    this.responseSizeLimiter = config.responseSizeLimiter;
 
     // Use plain Express app instead of createMcpExpressApp()
     this.app = express();
@@ -73,6 +77,14 @@ export class McpServerSetup {
     );
 
     this.setupRoutes();
+  }
+
+  private async limitResponse(
+    toolName: string,
+    result: import('@modelcontextprotocol/sdk/types.js').CallToolResult
+  ): Promise<import('@modelcontextprotocol/sdk/types.js').CallToolResult> {
+    if (!this.responseSizeLimiter) return result;
+    return this.responseSizeLimiter.processResponse(toolName, result);
   }
 
   private createMcpServer(): McpServer {
@@ -102,7 +114,8 @@ export class McpServerSetup {
           }),
         },
         async (args) => {
-          return getNewsHandler(args as GetNewsParams);
+          const result = await getNewsHandler(args as GetNewsParams);
+          return this.limitResponse('get_news', result);
         },
       );
 
@@ -117,7 +130,8 @@ export class McpServerSetup {
           }),
         },
         async (args) => {
-          return getTrendingHandler(args as GetTrendingParams);
+          const result = await getTrendingHandler(args as GetTrendingParams);
+          return this.limitResponse('get_trending', result);
         },
       );
     }
@@ -131,7 +145,8 @@ export class McpServerSetup {
         inputSchema: z.object({}),
       },
       async () => {
-        return { content: [{ type: 'text', text: 'pong' }] };
+        const result = { content: [{ type: 'text' as const, text: 'pong' }] };
+        return this.limitResponse('ping', result);
       },
     );
 
@@ -148,7 +163,8 @@ export class McpServerSetup {
           inputSchema: z.object({}),
         },
         async () => {
-          return scheduleGetHandler();
+          const result = await scheduleGetHandler();
+          return this.limitResponse('schedule_get', result);
         },
       );
 
@@ -162,7 +178,8 @@ export class McpServerSetup {
           }),
         },
         async (args) => {
-          return scheduleSetHandler(args as ScheduleSetParams);
+          const result = await scheduleSetHandler(args as ScheduleSetParams);
+          return this.limitResponse('schedule_set', result);
         },
       );
     }
@@ -179,7 +196,8 @@ export class McpServerSetup {
           inputSchema: z.object({}),
         },
         async () => {
-          return pipelineRunHandler();
+          const result = await pipelineRunHandler();
+          return this.limitResponse('pipeline_run', result);
         },
       );
     }
@@ -199,7 +217,8 @@ export class McpServerSetup {
           }),
         },
         async (args) => {
-          return pipelineHistoryHandler(args as PipelineHistoryParams);
+          const result = await pipelineHistoryHandler(args as PipelineHistoryParams);
+          return this.limitResponse('pipeline_history', result);
         },
       );
     }
