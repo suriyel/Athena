@@ -75,6 +75,7 @@ graph LR
         UC8["FR-008: Data Normalization"]
         UC9["FR-009: Embedding Generation"]
         UC10["FR-010: Semantic Search Engine"]
+        UC11["FR-013: Response Size Limiting"]
     end
 
     Agent --> UC1
@@ -247,6 +248,23 @@ graph LR
 - Given all required environment variables are present, when `npm run db:seed` is executed, then all 11 adapters have `enabled=true`
 - Given seeded source_configs with at least one enabled adapter, when the Athena backend is running and a pipeline run is triggered, then at least one source fetch succeeds (`sourcesSuccess >= 1`)
 
+### FR-013: Response Size Limiting with AI Summarization
+
+<!-- Wave 3: Added 2026-04-12 — Limit MCP tool response size to prevent exceeding model context window -->
+
+**Priority**: Must
+**EARS (Event-driven)**: When an MCP tool response's estimated token count exceeds a configurable maximum (`MAX_RESPONSE_TOKENS`, default 4000), the system shall invoke an AI summarization service to condense the response content to fit within the limit.
+**EARS (Unwanted behavior)**: If the AI summarization service is unavailable when a response exceeds the limit, the system shall fall back to field-level truncation (capping long text fields, reducing result count) and include a warning indicator.
+**EARS (Ubiquitous)**: The system shall estimate token count for all MCP tool responses by dividing the JSON-serialized character count by 4.
+**Acceptance Criteria**:
+- Given an MCP tool response with estimated tokens ≤ MAX_RESPONSE_TOKENS (default 4000), when the response is serialized, then it is returned as-is without modification
+- Given an MCP tool response with estimated tokens > MAX_RESPONSE_TOKENS, when the response is processed, then the system invokes the AI summarization service to produce a condensed version fitting within the limit
+- Given a successfully summarized response, when returned to the Agent, then it includes metadata `{ _summarized: true, originalTokenEstimate: N, summarizedTokenEstimate: M, itemsRemoved: K }`
+- Given the AI summarization service is unavailable, when a response exceeds the limit, then the system truncates long text fields (summary capped at 100 chars, description at 50 chars) and reduces result count to fit within the limit, including `{ _truncated: true, _fallback: "truncation" }`
+- Given MAX_RESPONSE_TOKENS=8000 is configured via environment variable, when a response of ~6000 tokens is processed, then it is returned as-is
+- Given the `search_context` tool returns 50 results totaling ~12000 tokens, when MAX_RESPONSE_TOKENS=4000, then the summarized response fits within ~4000 estimated tokens
+- Given MAX_RESPONSE_TOKENS=0 or unset, when the system starts, then no response size limiting is applied (unlimited)
+
 ---
 
 ### 4.1 Process Flows
@@ -367,6 +385,7 @@ flowchart TD
 | NFR-003 | Maintainability | Module independence | Collection, processing, and query modules are independently deployable and testable | Each module has its own test suite and can be tested in isolation |
 | NFR-004 | Maintainability | Structured logging | All system components output JSON-formatted structured logs | Log output validation in integration tests |
 | NFR-005 | Reliability | Health check endpoint | System exposes `/health` endpoint returning system status | HTTP GET `/health` returns 200 with component status JSON |
+| NFR-006 | Performance | Summarization latency | AI summarization adds ≤ 10 seconds per response | Measure end-to-end latency from tool response to summarized response |
 
 ---
 
@@ -383,6 +402,7 @@ flowchart TD
 | IFR-007 | Alibaba Tongyi DashScope API | Outbound | REST/HTTPS | JSON (embedding request/response) |
 | IFR-008 | PostgreSQL + pgvector | Internal | PostgreSQL wire protocol | SQL + vector operations |
 | IFR-009 | MiniMax AI API | Outbound | REST/HTTPS | JSON (chat completion for content extraction) |
+| IFR-010 | MiniMax AI API (Summarization) | Outbound | REST/HTTPS | JSON (chat completion for response summarization) |
 
 ---
 
@@ -430,11 +450,13 @@ flowchart TD
 | FR-010 | Cosine similarity search returns ordered results; error on API unavailability |
 | FR-011 | AI Browser Adapter renders JS pages with Playwright; extracts articles via MiniMax API; retries on rate limit |
 | FR-012 | Seed script inserts 11 default adapter configs; env-var validation controls enabled status; idempotent upsert |
+| FR-013 | Responses within token limit returned as-is; oversized responses summarized via AI; fallback truncation when AI unavailable; metadata indicates processing applied |
 | NFR-001 | Deduplication accuracy ≥ 95% on sampled review |
 | NFR-002 | New data source addable with config-only changes |
 | NFR-003 | Modules independently testable |
 | NFR-004 | All logs are JSON structured |
 | NFR-005 | `/health` endpoint returns 200 with status |
+| NFR-006 | AI summarization adds ≤ 10 seconds latency per response |
 
 ---
 
@@ -456,11 +478,13 @@ flowchart TD
 | FR-010 | Core search engine for FR-001 | Integration test with pgvector |
 | FR-011 | Robust content extraction for dynamic sites | Integration test with Playwright + MiniMax API mock |
 | FR-012 | Operational bootstrap for default data sources | Integration test: seed → verify source_configs rows + enabled status |
+| FR-013 | Prevent oversized MCP responses from exceeding model context window | Unit + integration test: token estimation, summarization, fallback truncation |
 | NFR-001 | Data quality for Agent consumption | Periodic manual review |
 | NFR-002 | Future data source expansion | Configuration-only addition test |
 | NFR-003 | Independent development and testing | Module isolation test |
 | NFR-004 | Debugging and monitoring capability | Log format validation test |
 | NFR-005 | Operational monitoring | HTTP health check test |
+| NFR-006 | Summarization performance | Latency measurement in integration test |
 
 ---
 
