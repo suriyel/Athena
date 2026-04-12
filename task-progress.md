@@ -1,7 +1,27 @@
 # Task Progress — Athena
 
 ## Current State
-Progress: 39/39 active features passing · ST v3 complete (Go verdict) · Release 2.0.0 ready · All features complete
+Progress: 39/39 active features passing · ST v4 complete (Go verdict) · Release 2.0.0 ready · All features complete
+
+---
+
+## Session — ST v4 + Finalize (2026-04-12)
+- **Date**: 2026-04-12
+- **Phase**: System Testing (v4 re-verification) + Finalize
+- **Scope**: Full re-verification of 39 features — fresh session with exploratory testing
+- **ST Verdict**: Go ✓
+- **Regression**: 920 pass, 0 fail, 11 skipped (96.74% line, 95.75% branch)
+- **Full Mutation**: 81.43% (2280+ mutants, ≥80% threshold)
+- **Cross-Feature Integration**: 15 tests, 6 boundaries (real DB), all pass
+- **Full-Pipeline Smoke**: 3 tests (pipeline flow, semantic search, trending), all pass
+- **E2E via MCP**: 8 live scenarios (3 tools + error handling + pagination + constraints), all pass
+- **NFR**: All 5 verified — NFR-005 health latency 13-27ms, NFR-003 modules independent (822+ tests), NFR-004 JSON logs, security scan clean
+- **Exploratory**: 5 charters — 2 Major defects found and fixed (E1: limit cap, E3: trending total), 6 Minor documented
+- **Defects**: 2 Major fixed, 10 Minor documented (2 spec divergences, 1 test infra fixed, 1 utility module, 6 exploratory Minor)
+- **Examples**: PASS — 36 example files verified (29 per-feature + 7 scenarios), no new examples needed
+- **Release**: 2.0.0 ready
+- **Git**: d42c66a chore: system testing v4 — 39 features, Go verdict (fix E1/E3)
+- **Services**: Docker compose — athena-db-1 (healthy), athena-app-1 (port 3000) — restarted after ST
 
 ---
 

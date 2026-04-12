@@ -2,6 +2,25 @@
 
 ## [2.0.0] - 2026-04-12
 
+### System Testing Complete (v4 — re-verification)
+- **ST Verdict**: Go ✓
+- **Test Coverage**: 920 tests run, 920 passed (100% excl. 11 skipped)
+- **Line Coverage**: 96.74% (threshold: 90%)
+- **Branch Coverage**: 95.75% (threshold: 80%)
+- **Mutation Score**: 81.43% (threshold: 80%)
+- **Features**: 39/39 passing
+- **ST Report**: docs/plans/2026-04-12-st-report-v4.md
+- **Cross-Feature Integration**: 15 tests across 6 boundaries with real DB + 3 smoke tests
+- **Full-Pipeline Smoke**: 3 tests (crawl→store→query, semantic search, trending)
+- **E2E Live Server**: 8 scenarios verified against running MCP server
+- **Exploratory Testing**: 5 charters (error injection, boundaries, adapters, config, data integrity)
+- **Defects**: 2 Major (fixed), 10 Minor documented
+
+### Fixed
+- **E1**: Added MAX_LIMIT=1000 to ParameterValidator — prevents unbounded DB queries via MCP tools
+- **E3**: Fixed `get_trending` total count to return true total (was returning page size) — enables correct pagination
+- **D3**: Fixed ST integration test isolation — sparse orthogonal embeddings prevent semantic dedup collisions with production data
+
 ### System Testing Complete (v3 — re-verification)
 - **ST Verdict**: Go ✓
 - **Test Coverage**: 982 tests run, 982 passed (99.99% excl. 11 skipped)
