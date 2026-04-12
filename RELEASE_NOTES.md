@@ -2,6 +2,27 @@
 
 ## [Unreleased]
 
+### System Testing Complete (v5 — 40 features)
+- **ST Verdict**: Conditional-Go ✓
+- **Test Coverage**: 991 tests, 990 passed (1 network flaky), 11 skipped
+- **Line Coverage**: 96.82% (threshold: 90%)
+- **Branch Coverage**: 95.64% (threshold: 80%)
+- **Mutation Score**: 81.44% (threshold: 80%)
+- **Features**: 40/40 passing
+- **ST Report**: docs/plans/2026-04-12-st-report-v5.md
+- **D1 Fix**: ResponseSizeLimiter wired into MCP tool pipeline — all 7 tools now apply size limiting
+- **Cross-Feature Integration**: 12 tests across 6 boundaries with real DB + 3 smoke tests
+- **E2E Live Server**: 13 scenarios verified, core flows pass
+- **Exploratory Testing**: 5 charters — 1 Major defect found and fixed
+- **Defects**: 1 Major (fixed), 2 Minor documented
+
+### Usage Examples
+- New scenario `examples/scenarios/08-response-size-management.ts` — MCP client workflow with response size detection and adaptive pagination
+- New example `examples/40-response-size-limiting.ts` — ResponseSizeLimiter API demonstration
+
+### Fixed
+- **D1**: Wired ResponseSizeLimiter into MCP tool handlers — FR-013 response size limiting now active for all tools (was implemented but not integrated)
+
 ### Added
 - **FR-013: Response Size Limiting with AI Summarization** — MCP tool responses that exceed a configurable token limit (default 4000) are automatically summarized via MiniMax AI API. Falls back to field-level truncation when AI is unavailable. Metadata fields (`_summarized`, `_truncated`) indicate when processing was applied. Configurable via `MAX_RESPONSE_TOKENS` env var.
 - **NFR-006: Summarization Performance** — AI summarization adds ≤ 10 seconds latency per response.
