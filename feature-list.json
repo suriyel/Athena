@@ -22,10 +22,10 @@
     "test_dir": "src"
   },
   "constraints": [
-    "CON-001: No UI \u2014 system consumed only by OpenClaw Agent via MCP",
-    "CON-002: No real-time crawling \u2014 data collected on daily schedule only",
+    "CON-001: No UI — system consumed only by OpenClaw Agent via MCP",
+    "CON-002: No real-time crawling — data collected on daily schedule only",
     "CON-003: MCP protocol compatible with HTTP SSE transport",
-    "CON-004: MCP tool count \u2264 10 (current design: 3 tools)",
+    "CON-004: MCP tool count ≤ 10 (current design: 3 tools)",
     "CON-005: TypeScript technology stack",
     "CON-006: PostgreSQL + pgvector for data storage",
     "CON-007: Deployment via Docker and direct-run"
@@ -305,7 +305,7 @@
       "id": 12,
       "category": "core",
       "title": "PipelineService (FR-005)",
-      "description": "Orchestrates daily data collection. Uses node-cron to trigger at configured time. Iterates enabled adapters, applies retry policy (3x exponential backoff), runs normalization \u2192 URL dedup \u2192 embedding \u2192 semantic dedup \u2192 store pipeline. Logs summary to pipeline_runs.",
+      "description": "Orchestrates daily data collection. Uses node-cron to trigger at configured time. Iterates enabled adapters, applies retry policy (3x exponential backoff), runs normalization → URL dedup → embedding → semantic dedup → store pipeline. Logs summary to pipeline_runs.",
       "priority": "high",
       "status": "passing",
       "st_case_path": "docs/test-cases/feature-12-pipeline-service.md",
@@ -563,7 +563,7 @@
       "id": 26,
       "category": "extended",
       "title": "QbitaiAdapter",
-      "description": "Scrapes qbitai.com (Chinese AI news / \u91cf\u5b50\u4f4d) using cheerio.",
+      "description": "Scrapes qbitai.com (Chinese AI news / 量子位) using cheerio.",
       "priority": "medium",
       "status": "passing",
       "verification_steps": [
@@ -790,7 +790,9 @@
       "priority": "medium",
       "status": "passing",
       "wave": 1,
-      "srs_trace": ["FR-011"],
+      "srs_trace": [
+        "FR-011"
+      ],
       "verification_steps": [
         "Given a source_config with adapter_type='ai-browser' and url='https://example.com', when AIBrowserAdapter.fetch() is called, then Playwright launches Chromium in headless mode and navigates to the URL with waitUntil='networkidle'",
         "Given a rendered page with article content, when AIBrowserAdapter processes it, then it extracts content semantically (article tags, list structures) and sends to MiniMax API for structured extraction",
@@ -798,7 +800,9 @@
         "Given MiniMax API returns 429 rate limit, when AIBrowserAdapter retries, then it uses exponential backoff (1s, 4s, 16s) up to 3 retries",
         "Given relative URLs in extracted content, when AIBrowserAdapter parses AI response, then URLs are resolved to absolute form using the base URL"
       ],
-      "dependencies": [8],
+      "dependencies": [
+        8
+      ],
       "ui": false,
       "git_sha": "69f596e",
       "st_case_path": "docs/test-cases/feature-38-ai-browser-adapter.md",
@@ -812,7 +816,9 @@
       "priority": "high",
       "status": "passing",
       "wave": 2,
-      "srs_trace": ["FR-012"],
+      "srs_trace": [
+        "FR-012"
+      ],
       "verification_steps": [
         "Given an empty source_configs table, when npm run db:seed is executed, then 11 records are inserted (github, github-api, hackernews, techcrunch, theverge, ars, aiera, almosthuman, qbitai, openai, ai-browser)",
         "Given GITHUB_TOKEN is set and MINIMAX_API_KEY is not set, when npm run db:seed is executed, then github-api has enabled=true and ai-browser has enabled=false with a warning log",
@@ -820,7 +826,11 @@
         "Given all required environment variables are present, when npm run db:seed is executed, then all 11 adapters have enabled=true",
         "Given seeded source_configs with at least one enabled adapter, when a pipeline run is triggered, then at least one source fetch succeeds (sourcesSuccess >= 1)"
       ],
-      "dependencies": [2, 3, 4],
+      "dependencies": [
+        2,
+        3,
+        4
+      ],
       "ui": false,
       "st_case_path": "docs/test-cases/feature-39-default-source-config-seeding.md",
       "st_case_count": 9,
@@ -833,9 +843,13 @@
       "title": "Response Size Limiting with AI Summarization (FR-013)",
       "description": "A response processing layer (src/services/response-size-limiter.ts + src/services/summarization-service.ts) that wraps all MCP tool responses. Estimates token count via chars/4. When exceeding MAX_RESPONSE_TOKENS (default 4000), invokes MiniMax AI API to summarize. Falls back to field-level truncation (summary capped 100 chars, description 50 chars, reduce result count) when AI unavailable. Adds _summarized or _truncated metadata to response. Applied to all MCP tools returning structured data (get_news, get_trending, search_context, pipeline_run, pipeline_history).",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
       "wave": 3,
-      "srs_trace": ["FR-013", "NFR-006", "IFR-010"],
+      "srs_trace": [
+        "FR-013",
+        "NFR-006",
+        "IFR-010"
+      ],
       "verification_steps": [
         "Given an MCP tool response with estimated tokens <= MAX_RESPONSE_TOKENS (default 4000), when the response is serialized, then it is returned as-is without modification",
         "Given an MCP tool response with estimated tokens > MAX_RESPONSE_TOKENS, when the response is processed, then the system invokes the AI summarization service to produce a condensed version fitting within the limit",
@@ -844,8 +858,15 @@
         "Given MAX_RESPONSE_TOKENS=8000 is configured via environment variable, when a response of ~6000 tokens is processed, then it is returned as-is",
         "Given MAX_RESPONSE_TOKENS=0 or unset, when the system starts, then no response size limiting is applied (unlimited)"
       ],
-      "dependencies": [15, 38],
-      "ui": false
+      "dependencies": [
+        15,
+        38
+      ],
+      "ui": false,
+      "git_sha": "aa1440d",
+      "st_case_path": "docs/test-cases/feature-40-response-size-limiting.md",
+      "st_case_count": 16,
+      "report_path": "docs/report/feature-40-response-size-limiting-report.md"
     }
   ],
   "waves": [
