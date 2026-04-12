@@ -1,5 +1,12 @@
 # Release Notes — Athena
 
+## [Unreleased]
+
+### Added
+- **FR-013: Response Size Limiting with AI Summarization** — MCP tool responses that exceed a configurable token limit (default 4000) are automatically summarized via MiniMax AI API. Falls back to field-level truncation when AI is unavailable. Metadata fields (`_summarized`, `_truncated`) indicate when processing was applied. Configurable via `MAX_RESPONSE_TOKENS` env var.
+- **NFR-006: Summarization Performance** — AI summarization adds ≤ 10 seconds latency per response.
+- **IFR-010: MiniMax Summarization Interface** — Reuses MiniMax AI API for response summarization tasks.
+
 ## [2.0.0] - 2026-04-12
 
 ### System Testing Complete (v4 — re-verification)
