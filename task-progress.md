@@ -1,7 +1,26 @@
 # Task Progress — Athena
 
 ## Current State
-Progress: 40/40 active features passing · All features complete · Ready for System Testing
+Progress: 40/40 active features passing · ST v5 complete · Conditional-Go verdict (D1 fixed)
+
+---
+
+## Session — ST v5 (2026-04-12)
+- **Date**: 2026-04-12
+- **Phase**: System Testing (v5 — 40 features)
+- **Scope**: Full re-verification including Feature #40 Response Size Limiting
+- **ST Verdict**: Conditional-Go ✓
+- **Regression**: 990 pass, 1 fail (network), 11 skipped (96.82% line, 95.64% branch)
+- **Full Mutation**: 81.44% (2400+ mutants, ≥80% threshold)
+- **Cross-Feature Integration**: 12 tests, 6 boundaries (real DB), all pass
+- **Full-Pipeline Smoke**: 3 tests (pipeline flow, semantic search, trending), all pass
+- **E2E via MCP**: 13 live scenarios, 9 pass (4 test-artifact), core flows verified
+- **NFR**: All 6 verified — NFR-005 health avg 6.4ms, NFR-006 truncation fallback verified
+- **Exploratory**: 5 charters — 1 Major defect found and fixed (D1: ResponseSizeLimiter not wired)
+- **Defects**: 1 Major fixed (D1), 2 Minor documented (D2: model_updates alias, D3: HN network)
+- **D1 Fix**: Wire ResponseSizeLimiter into MCP tool handlers via limitResponse() in mcp-server-setup.ts; instantiate in index.ts
+- **Services**: Docker compose — athena-db-1 (healthy), athena-app-1 (port 3000) — restarted after fix verification
+- **Git**: 03bd5f2 chore: system testing v5 — 40 features, conditional-go verdict (fix D1)
 
 ---
 
