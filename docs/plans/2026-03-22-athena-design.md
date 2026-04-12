@@ -19,6 +19,7 @@
 | Health check endpoint | NFR-005 | Express `/health` route checking DB + embedding service |
 | Docker + direct-run | CON-007 | Multi-stage Dockerfile + docker-compose.yml |
 | Daily batch, not real-time | CON-002 | node-cron scheduler, no message queue needed |
+| Model context window limit | FR-013 | ResponseSizeLimiter with AI summarization on oversized responses |
 
 ## 2. Approach Selection
 
@@ -57,6 +58,8 @@ graph TB
         PS[PipelineService<br/>crawl orchestration]
         ES[EmbeddingService<br/>Tongyi DashScope]
         CRON[CronScheduler<br/>node-cron]
+        RSL[ResponseSizeLimiter<br/>token estimation + summarization]
+        SUMM[SummarizationService<br/>MiniMax API]
     end
 
     subgraph "Data Layer"
@@ -80,6 +83,8 @@ graph TB
     EXP --> HEALTH
     MCP --> VAL
     VAL --> QS
+    MCP --> RSL
+    RSL --> SUMM
     QS --> CR
     QS --> ES
     CRON --> PS
@@ -108,6 +113,8 @@ graph LR
     MCP -->|search_context| QS[QueryService]
     MCP -->|get_trending| QS
     MCP -->|get_news| QS
+    MCP -->|size limit| RSL[ResponseSizeLimiter]
+    RSL -->|summarize| MM[MiniMax API]
 
     QS -->|semantic search| CR[ContentRepository]
     QS -->|query embedding| ES[EmbeddingService]
@@ -643,6 +650,111 @@ sequenceDiagram
 | 11 `source_configs` rows | DATABASE_URL env var | §6.2 ADAPTER-001 |
 | Config validation warnings | pino logger | N/A |
 
+### 4.7 Feature: Response Size Limiting with AI Summarization (FR-013, NFR-006)
+
+<!-- Wave 3: Added 2026-04-12 — Limit MCP tool response size to prevent exceeding model context window -->
+
+#### 4.7.1 Overview
+
+A response processing layer that wraps all MCP tool responses. When the estimated token count of a serialized response exceeds a configurable maximum, the system invokes the MiniMax AI API to summarize the content. Falls back to field-level truncation if the AI service is unavailable.
+
+#### 4.7.2 Class Diagram
+
+```mermaid
+classDiagram
+    class ResponseSizeLimiter {
+        -maxTokens: number
+        -summarizationService: SummarizationService
+        -logger: Logger
+        +processResponse(toolName: string, response: CallToolResult): Promise~CallToolResult~
+        -estimateTokens(text: string): number
+        -needsSummarization(response: CallToolResult): boolean
+    }
+
+    class SummarizationService {
+        -apiKey: string
+        -apiUrl: string
+        -logger: Logger
+        +summarize(jsonContent: string, targetTokens: number): Promise~string~
+        -callMiniMaxAPI(messages: MiniMaxMessage[]): Promise~string~
+        -isAvailable(): Promise~boolean~
+    }
+
+    ResponseSizeLimiter --> SummarizationService : delegates AI calls
+```
+
+#### 4.7.3 Sequence Diagram — Response Processing
+
+```mermaid
+sequenceDiagram
+    participant Tool as MCP Tool Handler
+    participant RSL as ResponseSizeLimiter
+    participant SS as SummarizationService
+    participant MM as MiniMax API
+
+    Tool->>RSL: processResponse(toolName, rawResult)
+    RSL->>RSL: estimateTokens(JSON.stringify(rawResult))
+    alt Tokens <= MAX_RESPONSE_TOKENS
+        RSL-->>Tool: rawResult (unchanged)
+    else Tokens > MAX_RESPONSE_TOKENS
+        RSL->>SS: summarize(jsonContent, targetTokens)
+        SS->>SS: isAvailable()
+        alt MiniMax available
+            SS->>MM: POST /v1/chat/completions (summarize prompt)
+            MM-->>SS: summarized JSON string
+            SS->>SS: parse and validate response
+            SS-->>RSL: summarized content
+            RSL->>RSL: attach metadata: {_summarized: true, ...}
+            RSL-->>Tool: summarized CallToolResult
+        else MiniMax unavailable
+            RSL->>RSL: truncateFields(rawResult, targetTokens)
+            RSL->>RSL: attach metadata: {_truncated: true, _fallback: "truncation"}
+            RSL-->>Tool: truncated CallToolResult
+        end
+    end
+```
+
+#### 4.7.4 Flow Diagram — Size Limiting Decision
+
+```mermaid
+flowchart TD
+    A(["Start: Tool returns raw result"]) --> B["Estimate tokens (chars / 4)"]
+    B --> C{tokens <= MAX_RESPONSE_TOKENS?}
+    C -- YES --> D["Return result as-is"]
+    C -- NO --> E{MiniMax available?}
+    E -- YES --> F["Send to MiniMax for summarization"]
+    F --> G{Summarization success?}
+    G -- YES --> H["Attach _summarized metadata"]
+    G -- NO --> I["Fall through to truncation"]
+    E -- NO --> I
+    I --> J["Truncate long fields + reduce result count"]
+    J --> K["Attach _truncated metadata"]
+    H --> L(["End: Return processed result"])
+    K --> L
+    D --> L
+```
+
+#### 4.7.5 Design Notes
+
+- **Token estimation**: `Math.ceil(jsonString.length / 4)` — conservative estimate for mixed CJK/Latin content. CJK characters typically use 1-2 tokens each, while English uses ~4 chars/token, so dividing by 4 is a safe upper bound.
+- **Summarization prompt**: Instructs MiniMax to condense the JSON response while preserving structure (array of items), reducing verbose fields (summary, description), and removing items if necessary.
+- **Fallback truncation**: When AI summarization is unavailable, the system:
+  1. Truncates long text fields (summary capped at 100 chars, description at 50 chars)
+  2. Reduces result array to fit within the token limit (removes from the end)
+  3. Preserves the `total` count and pagination metadata
+- **Configuration**: `MAX_RESPONSE_TOKENS` env var (default: 4000). Set to `0` for unlimited.
+- **Applied to**: All MCP tools that return structured data (`get_news`, `get_trending`, `search_context`, `pipeline_run`, `pipeline_history`).
+- **MiniMax API reuse**: Uses the same MiniMax API endpoint and key as AIBrowserAdapter (IFR-009). The `SummarizationService` is a separate class sharing the same API pattern.
+- **No new dependencies**: Reuses existing MiniMax API integration pattern.
+
+#### 4.7.6 Integration Surface
+
+| Provides | Requires | Contract ID |
+|----------|----------|-------------|
+| Size-limited CallToolResult | MAX_RESPONSE_TOKENS env var | N/A |
+| AI-summarized response | MINIMAX_API_KEY env var | IFR-009 |
+| Fallback truncation | None (self-contained) | N/A |
+
 ## 5. Data Model
 
 ```mermaid
@@ -735,7 +847,15 @@ erDiagram
     tags: string[],
     similarity: number  // cosine similarity score
   }>,
-  total: number
+  total: number,
+  // Present only when response size limiting was applied:
+  _summarized?: boolean,
+  originalTokenEstimate?: number,
+  summarizedTokenEstimate?: number,
+  itemsRemoved?: number,
+  // Present only when fallback truncation was applied:
+  _truncated?: boolean,
+  _fallback?: "truncation"
 }
 ```
 
@@ -758,7 +878,14 @@ erDiagram
     weeklyGrowth: number,
     topics: string[]
   }>,
-  total: number
+  total: number,
+  // Size limiting metadata (same as search_context)
+  _summarized?: boolean,
+  originalTokenEstimate?: number,
+  summarizedTokenEstimate?: number,
+  itemsRemoved?: number,
+  _truncated?: boolean,
+  _fallback?: "truncation"
 }
 ```
 
@@ -783,7 +910,14 @@ erDiagram
     date: string,       // ISO 8601
     tags: string[]
   }>,
-  total: number
+  total: number,
+  // Size limiting metadata (same as search_context)
+  _summarized?: boolean,
+  originalTokenEstimate?: number,
+  summarizedTokenEstimate?: number,
+  itemsRemoved?: number,
+  _truncated?: boolean,
+  _fallback?: "truncation"
 }
 ```
 
@@ -806,6 +940,7 @@ erDiagram
 | Model Vendor Blogs | HTTPS/HTML or RSS | None | 1 req/sec per site | IFR-006 |
 | Tongyi DashScope | HTTPS/JSON | DASHSCOPE_API_KEY | Per-plan limits | IFR-007 |
 | MiniMax AI API | HTTPS/JSON | MINIMAX_API_KEY | Per-plan limits | IFR-009 |
+| MiniMax Summarization (reuse IFR-009) | HTTPS/JSON | MINIMAX_API_KEY | Per-plan limits | IFR-010 |
 
 ## 7. UI/UX Approach
 
@@ -1003,6 +1138,7 @@ volumes:
 | P3 | /health endpoint (NFR-005) | P0 | M4 | Operational monitoring |
 | P3 | Docker + docker-compose (CON-007) | All above | M4 | Deployment packaging |
 | P3 | Default Source Config Seeding (FR-012) | #2, #3, #4 | M4 | Seed script for default adapter configs with env validation |
+| P2 | Response Size Limiting with AI Summarization (FR-013) | #15, #38 | M4 | Limit MCP tool response token count via AI summarization |
 
 ### 11.3 Dependency Chain
 
@@ -1053,6 +1189,10 @@ graph LR
 
     SKEL --> HEALTH["/health Endpoint<br/>P3"]
 
+    MCP --> RSL["Response Size Limiter<br/>P2"]
+    AIBR --> RSL
+    RSL --> SUMM["SummarizationService<br/>P2"]
+
     style PIPE fill:#f9f,stroke:#333
     style TOOL1 fill:#bbf,stroke:#333
     style TOOL2 fill:#bbf,stroke:#333
@@ -1068,6 +1208,8 @@ graph LR
 | pgvector IVFFlat inefficient at small data volume | Low | Med | Use exact search initially; switch to IVFFlat only when data exceeds ~1000 rows |
 | GitHub rate limiting (5000 req/hour) | Low | Low | Use GITHUB_TOKEN for higher limits; daily batch keeps request count low |
 | cheerio fails on JavaScript-rendered pages | Med | Med | Verify each target site renders server-side; if SPA detected, note for future headless browser adapter |
+| MiniMax API unavailable for response summarization | Med | Low | Fallback to field-level truncation; graceful degradation preserves core functionality |
+| AI summarization produces malformed JSON | Med | Low | Validate summarized output; fall back to truncation on parse failure |
 
 ## 12. Open Questions / Risks
 
