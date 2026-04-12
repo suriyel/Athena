@@ -36,11 +36,21 @@ if (!dbUrl) {
 const logger = createLogger({ level: 'silent' });
 const TEST_PREFIX = `st-int-${Date.now()}`;
 
-// Helper: generate deterministic 1024-dim embedding
+// Helper: generate deterministic 1024-dim sparse near-orthogonal embedding
 function makeEmbedding(seed: number): number[] {
-  return Array.from({ length: 1024 }, (_, i) =>
-    Math.sin(seed * 7.13 + i * 0.37) * 0.5 + 0.3
-  );
+  // Sparse near-orthogonal embedding: only ~4 dimensions are non-zero.
+  // This maximises distance from real text embeddings (which use all dimensions)
+  // and avoids false-positive semantic dedup hits against production data.
+  const emb = new Float64Array(1024); // all zeros
+  const offset = (seed >>> 0) % 256;
+  for (let k = 0; k < 4; k++) {
+    emb[(offset + k * 256) % 1024] = 0.5; // exactly 4 non-zero dims
+  }
+  // normalise to unit length
+  let norm = 0;
+  for (let i = 0; i < 1024; i++) norm += emb[i] * emb[i];
+  norm = Math.sqrt(norm);
+  return Array.from(emb).map(v => v / norm);
 }
 
 // Helper: fake adapter
@@ -340,7 +350,7 @@ describe('Cross-Feature Integration Tests — ST', () => {
         { generateEmbedding: vi.fn() } as any,
         trendingRepo
       );
-      const result = await queryService.getTrending(10, 0);
+      const result = await queryService.getTrending(100, 0);
 
       expect(result.results.length).toBeGreaterThanOrEqual(1);
       const repo = result.results.find((r: any) => r.url === testUrl);

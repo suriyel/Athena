@@ -19,6 +19,17 @@ describe('ParameterValidator', () => {
       expect(() => ParameterValidator.validatePagination(1000, 500)).not.toThrow();
     });
 
+    // Boundary: limit exceeds MAX_LIMIT
+    it('should throw for limit exceeding MAX_LIMIT', () => {
+      expect(() => ParameterValidator.validatePagination(1001, 0))
+        .toThrow('invalid parameter: limit must not exceed 1000');
+    });
+
+    it('should throw for extremely large limit', () => {
+      expect(() => ParameterValidator.validatePagination(999999999, 0))
+        .toThrow('invalid parameter: limit must not exceed 1000');
+    });
+
     // VS-1: limit=-1 → throws
     // [real] feature #16 — pure function, no external deps
     it('should throw for negative limit', () => {

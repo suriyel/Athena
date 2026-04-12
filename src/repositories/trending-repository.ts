@@ -114,4 +114,16 @@ export class TrendingRepository {
       latestStars: Number(row.latest_stars),
     }));
   }
+
+  async countTrending(): Promise<number> {
+    const startDateStr = daysAgoDate(7);
+
+    const result = await this.db.execute(sql`
+      SELECT COUNT(DISTINCT repo_url) AS total
+      FROM star_history
+      WHERE recorded_at >= ${startDateStr}
+    `);
+
+    return Number(result.rows[0].total);
+  }
 }

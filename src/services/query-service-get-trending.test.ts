@@ -17,6 +17,7 @@ function createMockEmbeddingService(): EmbeddingService {
 function createMockTrendingRepo(overrides?: Partial<TrendingRepository>): TrendingRepository {
   return {
     findTrending: vi.fn().mockResolvedValue([]),
+    countTrending: vi.fn().mockResolvedValue(0),
     recordStarCount: vi.fn(),
     getGrowth: vi.fn(),
     ...overrides,
@@ -79,6 +80,7 @@ describe('QueryService.getTrending', () => {
 
     const trendingRepo = createMockTrendingRepo({
       findTrending: vi.fn().mockResolvedValue(trendingItems),
+      countTrending: vi.fn().mockResolvedValue(3),
     });
     const contentRepo = createMockContentRepo({ findByUrl: findByUrlMock });
 
@@ -146,6 +148,7 @@ describe('QueryService.getTrending', () => {
     const trendingItems = [makeTrendingItem(1, 300)];
     const trendingRepo = createMockTrendingRepo({
       findTrending: vi.fn().mockResolvedValue(trendingItems),
+      countTrending: vi.fn().mockResolvedValue(1),
     });
     const contentRepo = createMockContentRepo({
       findByUrl: vi.fn().mockResolvedValue(null),
@@ -168,6 +171,7 @@ describe('QueryService.getTrending', () => {
   it('should return exactly 1 result when limit is 1', async () => {
     const trendingRepo = createMockTrendingRepo({
       findTrending: vi.fn().mockResolvedValue([makeTrendingItem(1, 500)]),
+      countTrending: vi.fn().mockResolvedValue(1),
     });
     const contentRepo = createMockContentRepo({
       findByUrl: vi.fn().mockResolvedValue(makeContentItem(1)),

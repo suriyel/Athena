@@ -91,7 +91,10 @@ export class QueryService {
       return { results: [], total: 0 };
     }
 
-    const trendingItems = await this.trendingRepo.findTrending(limit, offset);
+    const [trendingItems, total] = await Promise.all([
+      this.trendingRepo.findTrending(limit, offset),
+      this.trendingRepo.countTrending(),
+    ]);
 
     if (trendingItems.length === 0) {
       return { results: [], total: 0 };
@@ -121,7 +124,7 @@ export class QueryService {
       }
     }
 
-    return { results, total: results.length };
+    return { results, total };
   }
 
   async getNews(type: string | undefined, source: string | undefined, limit: number, offset: number): Promise<NewsResult> {
