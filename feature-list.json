@@ -86,9 +86,10 @@
       "name": "MiniMax API Key",
       "type": "env",
       "key": "MINIMAX_API_KEY",
-      "description": "MiniMax AI API key for semantic content extraction (required for AIBrowserAdapter)",
+      "description": "MiniMax AI API key for semantic content extraction and response summarization (required for AIBrowserAdapter and ResponseSizeLimiter)",
       "required_by": [
-        38
+        38,
+        40
       ],
       "check_hint": "Get API key from MiniMax platform and set MINIMAX_API_KEY in .env"
     }
@@ -825,6 +826,26 @@
       "st_case_count": 9,
       "git_sha": "023fd7d",
       "report_path": "docs/report/feature-39-default-source-config-seeding-report.md"
+    },
+    {
+      "id": 40,
+      "category": "core",
+      "title": "Response Size Limiting with AI Summarization (FR-013)",
+      "description": "A response processing layer (src/services/response-size-limiter.ts + src/services/summarization-service.ts) that wraps all MCP tool responses. Estimates token count via chars/4. When exceeding MAX_RESPONSE_TOKENS (default 4000), invokes MiniMax AI API to summarize. Falls back to field-level truncation (summary capped 100 chars, description 50 chars, reduce result count) when AI unavailable. Adds _summarized or _truncated metadata to response. Applied to all MCP tools returning structured data (get_news, get_trending, search_context, pipeline_run, pipeline_history).",
+      "priority": "high",
+      "status": "failing",
+      "wave": 3,
+      "srs_trace": ["FR-013", "NFR-006", "IFR-010"],
+      "verification_steps": [
+        "Given an MCP tool response with estimated tokens <= MAX_RESPONSE_TOKENS (default 4000), when the response is serialized, then it is returned as-is without modification",
+        "Given an MCP tool response with estimated tokens > MAX_RESPONSE_TOKENS, when the response is processed, then the system invokes the AI summarization service to produce a condensed version fitting within the limit",
+        "Given a successfully summarized response, when returned to the Agent, then it includes metadata {_summarized: true, originalTokenEstimate: N, summarizedTokenEstimate: M, itemsRemoved: K}",
+        "Given the AI summarization service is unavailable, when a response exceeds the limit, then the system truncates long text fields and reduces result count, including {_truncated: true, _fallback: 'truncation'}",
+        "Given MAX_RESPONSE_TOKENS=8000 is configured via environment variable, when a response of ~6000 tokens is processed, then it is returned as-is",
+        "Given MAX_RESPONSE_TOKENS=0 or unset, when the system starts, then no response size limiting is applied (unlimited)"
+      ],
+      "dependencies": [15, 38],
+      "ui": false
     }
   ],
   "waves": [
@@ -837,6 +858,11 @@
       "id": 2,
       "date": "2026-04-11",
       "description": "Default source config seeding with env-based validation for all 11 built-in adapters"
+    },
+    {
+      "id": 3,
+      "date": "2026-04-12",
+      "description": "Response size limiting with AI summarization to prevent exceeding model context window"
     }
   ]
 }
