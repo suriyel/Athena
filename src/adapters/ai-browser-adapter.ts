@@ -6,6 +6,8 @@ const MINIMAX_MODEL = 'MiniMax-M2.7';
 const MAX_CONTENT_LENGTH = 30000; // Characters to avoid token limits
 const MAX_RETRIES = 3;
 const RETRY_DELAY = 500;
+const PROXY_SERVER = process.env.PROXY_SERVER || 'http://172.17.0.1:10808';
+const AI_PROXY_URL = process.env.MINIMAX_PROXY || PROXY_SERVER;
 
 interface AIAdapterConfig {
   url: string;
@@ -105,23 +107,28 @@ export class AIBrowserAdapter implements SourceAdapter {
     try {
       // Launch browser if not already running
       if (!this.browser) {
+        console.log(`[ai-browser] Launching Chromium via proxy ${PROXY_SERVER}...`);
         this.browser = await chromium.launch({
           headless: true,
           executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || '/usr/bin/chromium-browser',
           args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
         });
+        console.log(`[ai-browser] Chromium launched successfully`);
       }
 
       const context = await this.browser.newContext({
         userAgent: 'Mozilla/5.0 (compatible; Athena/1.0)',
+        proxy: { server: PROXY_SERVER },
       });
       page = await context.newPage();
 
       // Navigate and wait for network idle
+      console.log(`[ai-browser] Navigating to ${adapterConfig.url} via proxy ${PROXY_SERVER}...`);
       await page.goto(adapterConfig.url, {
         waitUntil: 'networkidle',
-        timeout: 30000,
+        timeout: 600000,
       });
+      console.log(`[ai-browser] Page loaded successfully`);
 
       // Additional wait if specified
       if (adapterConfig.waitForSelector) {
@@ -145,10 +152,14 @@ export class AIBrowserAdapter implements SourceAdapter {
       }
 
       // Extract content - focus on article/list structures
+      console.log('[ai-browser] Extracting page content...');
       const content = await this.extractContent(page);
+      console.log(`[ai-browser] Extracted ${content.length} chars of content`);
 
       // Send to MiniMax API for extraction
+      console.log(`[ai-browser] Calling MiniMax AI for article extraction (proxy: ${AI_PROXY_URL})...`);
       const articles = await this.extractWithAI(content, adapterConfig.url);
+      console.log(`[ai-browser] AI extracted ${articles.length} articles`);
 
       return articles.map((article) => ({
         title: article.title,
@@ -261,6 +272,7 @@ export class AIBrowserAdapter implements SourceAdapter {
         return this.parseAIResponse(response, baseUrl);
       } catch (error) {
         lastError = error as Error;
+        console.error(`[ai-browser] AI extraction attempt ${attempt + 1} failed:`, lastError.message);
         if (attempt < MAX_RETRIES - 1) {
           await this.sleep(RETRY_DELAY * (attempt + 1));
         }
@@ -384,23 +396,28 @@ export class AIBrowserAdapter implements SourceAdapter {
     try {
       // Launch browser if not already running
       if (!this.browser) {
+        console.log(`[ai-browser] Launching Chromium via proxy ${PROXY_SERVER}...`);
         this.browser = await chromium.launch({
           headless: true,
           executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || '/usr/bin/chromium-browser',
           args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
         });
+        console.log(`[ai-browser] Chromium launched successfully`);
       }
 
       const context = await this.browser.newContext({
         userAgent: 'Mozilla/5.0 (compatible; Athena/1.0)',
+        proxy: { server: PROXY_SERVER },
       });
       page = await context.newPage();
 
       // Navigate and wait for network idle
+      console.log(`[ai-browser] Navigating to ${url} via proxy ${PROXY_SERVER}...`);
       await page.goto(url, {
         waitUntil: 'networkidle',
-        timeout: 30000,
+        timeout: 600000,
       });
+      console.log(`[ai-browser] Page loaded successfully`);
 
       // Handle wait strategies
       if (waitForSelector) {

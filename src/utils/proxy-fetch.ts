@@ -1,12 +1,12 @@
 /**
  * Proxy-aware fetch using undici's ProxyAgent (pre-installed).
- * Routes foreign domains through HTTP proxy (127.0.0.1:10809),
+ * Routes foreign domains through HTTP proxy (127.0.0.1:10808),
  * Chinese domains go direct (no proxy needed).
  */
 import { fetch as undiciFetch, ProxyAgent } from 'undici';
 import { URL } from 'node:url';
 
-const HTTP_PROXY = process.env.HTTP_PROXY_URL || 'http://host.docker.internal:10809';
+const HTTP_PROXY = process.env.HTTP_PROXY_URL || 'http://host.docker.internal:10808';
 
 // Chinese domains and localhost should bypass proxy (direct connection)
 const BYPASS_DOMAINS = new Set([

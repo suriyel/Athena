@@ -2,7 +2,7 @@ services:
   app:
     build: .
     extra_hosts:
-      - "host.docker.internal:host-gateway"
+      - "host.docker.internal:172.17.0.1"
     ports:
       - "${PORT:-3000}:3000"
     environment:
@@ -11,6 +11,8 @@ services:
       MINIMAX_API_KEY: ${MINIMAX_API_KEY:-}
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
       CRON_SCHEDULE: ${CRON_SCHEDULE:-0 2 * * *}
+      HTTPS_PROXY: http://172.17.0.1:10808
+      HTTP_PROXY: http://172.17.0.1:10808
     depends_on:
       db:
         condition: service_healthy

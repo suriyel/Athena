@@ -37,7 +37,7 @@ echo "       npm $(npm -v) ✓"
 # ── Dependencies ───────────────────────────────────────────────
 echo ""
 echo "[2/5] Installing npm dependencies..."
-npm ci 2>/dev/null || npm install
+npm config set registry https://registry.npmmirror.com && npm ci 2>/dev/null || npm install
 echo "       Dependencies installed ✓"
 
 # ── TypeScript build check ─────────────────────────────────────

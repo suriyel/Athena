@@ -30,4 +30,13 @@ export class ParameterValidator {
       throw new Error(`invalid parameter: unknown type '${type}'`);
     }
   }
+
+  static validateSourceName(name: string): void {
+    if (typeof name !== 'string' || name.trim().length === 0) {
+      throw new Error('invalid parameter: name must be a non-empty string');
+    }
+    if (name.length > 255) {
+      throw new Error('invalid parameter: name must not exceed 255 characters');
+    }
+  }
 }

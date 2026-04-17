@@ -134,6 +134,7 @@ async function main(): Promise<void> {
     cronScheduler,
     pipelineService,
     pipelineRunRepository: pipelineRunRepo,
+    sourceConfigRepository: sourceConfigRepo,
     responseSizeLimiter,
   });
 

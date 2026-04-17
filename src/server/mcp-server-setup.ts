@@ -14,6 +14,7 @@ import type { PipelineService } from '../services/pipeline-service.js';
 import type { CronScheduler } from '../services/cron-scheduler.js';
 import type { SourceAdapterRegistry } from '../adapters/source-adapter-registry.js';
 import type { PipelineRunRepository } from '../repositories/pipeline-run-repository.js';
+import type { SourceConfigRepository } from '../repositories/source-config-repository.js';
 import type { ResponseSizeLimiter } from '../services/response-size-limiter.js';
 import {
   createGetNewsHandler,
@@ -22,10 +23,16 @@ import {
   createScheduleSetHandler,
   createPipelineRunHandler,
   createPipelineHistoryHandler,
+  createSourceListHandler,
+  createSourceAddHandler,
+  createSourceUpdateHandler,
+  createSourceRemoveHandler,
   type GetNewsParams,
   type GetTrendingParams,
   type ScheduleSetParams,
   type PipelineHistoryParams,
+  type SourceAddParams,
+  type SourceUpdateParams,
 } from './mcp-tools.js';
 
 interface McpSession {
@@ -41,6 +48,7 @@ export interface McpServerSetupConfig {
   cronScheduler?: CronScheduler;
   pipelineService?: PipelineService;
   pipelineRunRepository?: PipelineRunRepository;
+  sourceConfigRepository?: SourceConfigRepository;
   responseSizeLimiter?: ResponseSizeLimiter;
 }
 
@@ -55,6 +63,7 @@ export class McpServerSetup {
   private cronScheduler?: CronScheduler;
   private pipelineService?: PipelineService;
   private pipelineRunRepository?: PipelineRunRepository;
+  private sourceConfigRepository?: SourceConfigRepository;
   private responseSizeLimiter?: ResponseSizeLimiter;
 
   constructor(config: McpServerSetupConfig) {
@@ -65,6 +74,7 @@ export class McpServerSetup {
     this.cronScheduler = config.cronScheduler;
     this.pipelineService = config.pipelineService;
     this.pipelineRunRepository = config.pipelineRunRepository;
+    this.sourceConfigRepository = config.sourceConfigRepository;
     this.responseSizeLimiter = config.responseSizeLimiter;
 
     // Use plain Express app instead of createMcpExpressApp()
@@ -219,6 +229,78 @@ export class McpServerSetup {
         async (args) => {
           const result = await pipelineHistoryHandler(args as PipelineHistoryParams);
           return this.limitResponse('pipeline_history', result);
+        },
+      );
+    }
+
+    // Register source management tools if source config repository and adapter registry are available
+    if (this.sourceConfigRepository && this.adapterRegistry) {
+      const sourceListHandler = createSourceListHandler(this.sourceConfigRepository);
+      const sourceAddHandler = createSourceAddHandler(this.sourceConfigRepository, this.adapterRegistry);
+      const sourceUpdateHandler = createSourceUpdateHandler(this.sourceConfigRepository);
+      const sourceRemoveHandler = createSourceRemoveHandler(this.sourceConfigRepository);
+
+      server.registerTool(
+        'source_list',
+        {
+          title: 'List Sources',
+          description: 'List all configured data source subscriptions with their status.',
+          inputSchema: z.object({}),
+        },
+        async () => {
+          const result = await sourceListHandler();
+          return this.limitResponse('source_list', result);
+        },
+      );
+
+      server.registerTool(
+        'source_add',
+        {
+          title: 'Add Source',
+          description: 'Add a new data source subscription. The name should match a registered adapter. Supported types: github, news, model_vendor, ai-browser. Config structure varies by adapter type.',
+          inputSchema: z.object({
+            name: z.string().describe('Unique identifier for the source (e.g. "my-ai-source"). Must match a registered adapter name for the pipeline to use it.'),
+            type: z.string().describe('Adapter type (e.g. "github", "news", "model_vendor", "ai-browser")'),
+            config: z.record(z.unknown()).optional().describe('Adapter-specific configuration. For ai-browser: { url, waitForSelector? }. For CSS-based: { selectors: { title, link? } }. For github-api: { repos: ["owner/repo"] }.'),
+            enabled: z.boolean().optional().describe('Whether the source is enabled (default: true)'),
+          }),
+        },
+        async (args) => {
+          const result = await sourceAddHandler(args as SourceAddParams);
+          return this.limitResponse('source_add', result);
+        },
+      );
+
+      server.registerTool(
+        'source_update',
+        {
+          title: 'Update Source',
+          description: 'Update an existing data source subscription. At least one of type, config, or enabled must be provided. Config is replaced entirely, not merged.',
+          inputSchema: z.object({
+            name: z.string().describe('Name of the source to update'),
+            type: z.string().optional().describe('New adapter type'),
+            config: z.record(z.unknown()).optional().describe('New adapter configuration (replaces existing)'),
+            enabled: z.boolean().optional().describe('Enable or disable the source'),
+          }),
+        },
+        async (args) => {
+          const result = await sourceUpdateHandler(args as SourceUpdateParams);
+          return this.limitResponse('source_update', result);
+        },
+      );
+
+      server.registerTool(
+        'source_remove',
+        {
+          title: 'Remove Source',
+          description: 'Remove a data source subscription by name.',
+          inputSchema: z.object({
+            name: z.string().describe('Name of the source to remove'),
+          }),
+        },
+        async (args) => {
+          const result = await sourceRemoveHandler({ name: (args as { name: string }).name });
+          return this.limitResponse('source_remove', result);
         },
       );
     }
